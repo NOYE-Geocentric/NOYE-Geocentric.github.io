@@ -735,6 +735,8 @@ body{isolation:isolate}
   .sd-bar{animation:sd-bar linear both;animation-timeline:view();animation-range:entry 20% cover 80%}
   @keyframes sd-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
+/* Fallback parallax for engines without CSS view() timelines */
+.fy-parallax{transform:translate3d(0,calc((var(--p, .5) - .5) * -40px),0)}
 
 /* ---------- route transition ---------- */
 .view.is-leaving{animation:view-out var(--dur-2) var(--ease-out) forwards}
@@ -802,7 +804,7 @@ body{isolation:isolate}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   [data-reveal]{opacity:1;transform:none;filter:none}
   .ambient__aurora span,.marquee__track,.fab{animation:none}
-  .sd-grow,.sd-parallax,.sd-bar{animation:none!important;opacity:1!important;transform:none!important}
+  .sd-grow,.sd-parallax,.sd-bar,.fy-parallax{animation:none!important;opacity:1!important;transform:none!important}
 }
 
 /* ---------- responsive polish ---------- */
@@ -1527,9 +1529,25 @@ function bindPage(root) {
     $$('.hero__focus, .marquee, .card.glass', root).forEach((el) => el.classList.add('sd-parallax'));
     $$('.meter, .layers', root).forEach((el) => el.classList.add('sd-bar'));
   } else {
-    // Same surfaces, classic IntersectionObserver reveal on older engines.
+    // Same surfaces, classic IntersectionObserver reveal + scroll parallax on
+    // engines without CSS view() timelines, so the motion language survives.
     $$('.card:not(.card--hoverable):not(.stat-card)', root)
       .forEach((el) => { if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', ''); });
+    $$('.hero__focus, .marquee, .card.glass', root).forEach((el) => el.classList.add('fy-parallax'));
+    if (!window.__fyParallaxBound) {
+      window.__fyParallaxBound = true;
+      addEventListener('scroll', () => {
+        if (window.__fyParallaxTick) return;
+        window.__fyParallaxTick = requestAnimationFrame(() => {
+          window.__fyParallaxTick = 0;
+          $$('.fy-parallax').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            const p = clamp(1 - (r.top + r.height / 2) / innerHeight, 0, 1);
+            el.style.setProperty('--p', p.toFixed(3));
+          });
+        });
+      }, { passive: true });
+    }
   }
 
   // character-by-character display type
