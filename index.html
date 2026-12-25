@@ -1135,7 +1135,7 @@ function detectTier() {
 function applyTier(tier, { silent = false } = {}) {
   particleTier = tier;
   document.documentElement.dataset.quality = tier;
-  try { localStorage.setItem('nye-quality', tier); } catch (_) {}
+  try { localStorage.setItem('noye-quality', tier); } catch (_) {}
   if (tier === 'static') document.documentElement.style.scrollBehavior = 'auto';
   buildParticles();
   if (!silent) toast(TIER_LABEL[tier]);
@@ -1800,7 +1800,7 @@ function copyModelConfig() {
 function boot() {
   if (!location.hash) history.replaceState(null, '', '#/');
   let saved = null;
-  try { saved = localStorage.getItem('nye-quality'); } catch (_) {}
+  try { saved = localStorage.getItem('noye-quality'); } catch (_) {}
   const tier = TIERS.includes(saved) ? saved : detectTier();
   applyTier(tier, { silent: true });
   buildParticles();
@@ -1809,8 +1809,8 @@ function boot() {
 }
 /* ============================================================================
    PAGES — each entry returns markup and may expose mount(root).
-   Every figure rendered here is read from SITE_CONFIG or the placeholder
-   tables above; nothing is typed inline.
+   Every figure rendered here is read from the configuration tables above;
+   nothing is typed inline.
    ========================================================================== */
 
 const PAGES = {};
