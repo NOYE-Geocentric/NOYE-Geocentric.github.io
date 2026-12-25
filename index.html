@@ -911,7 +911,7 @@ body{isolation:isolate}
         <p class="muted" style="font-size:.86rem;max-width:34ch">基于 Qwen3.5 的 2.34B 参数开放权重模型，量化为 GGUF · Q8_0。</p>
         <div class="credit" style="margin-top:1.1rem">
           <span><b>Model by NOYE</b></span>
-          <span>Site design &amp; engineering by Skyline</span>
+          <span>Site engineering by Skyline Engineering</span>
         </div>
       </div>
       <div>
@@ -935,16 +935,16 @@ body{isolation:isolate}
       <div>
         <h4>站务</h4>
         <div class="credit">
-          <span>美术方向、界面工程与站点基础设施由 <b>Skyline</b> 负责。</span>
           <span>模型研发、评测与权重发布由 <b>NOYE</b> 组织负责。</span>
+          <span>网站设计、界面工程、动效系统与站点运维由 <b>Skyline Engineering</b> 负责。</span>
         </div>
       </div>
     </div>
     <div class="colophon__base">
       <span>© <span id="year">2026</span> NOYE · 模型由 NOYE 组织开发，依模型许可条款发布。</span>
       <span class="corner-mark">
-        <span class="en">Model by NOYE · Site design &amp; engineering by Skyline</span>
-        <span class="zh">模型由 NOYE 组织研发与发布 · 网站设计与技术支撑：Skyline</span>
+        <span class="en">Model by NOYE · Site engineering by Skyline Engineering</span>
+        <span class="zh">模型由 NOYE 组织研发与发布 · 网站工程与运营：Skyline</span>
       </span>
     </div>
   </div>
@@ -1041,9 +1041,9 @@ window.SITE_CONFIG = {
 
   credit: {
     enPrimary: 'Model by NOYE',
-    enSecondary: 'Site design & engineering by Skyline',
+    enSecondary: 'Site engineering & operations by Skyline Engineering',
     zhPrimary: '模型由 NOYE 组织研发与发布',
-    zhSecondary: '网站设计与技术支撑：Skyline',
+    zhSecondary: '网站工程与运营：Skyline',
   },
 };
 
@@ -1111,7 +1111,7 @@ const NAV = [
   { path: '/training',   label: '训练进展', hint: '轨迹、语料与方法' },
   { path: '/download',   label: '下载',     hint: 'GGUF · Q8_0 · 2.5 GB' },
   { path: '/changelog',  label: '更新日志', hint: '版本历史' },
-  { path: '/about',      label: '关于本站', hint: '署名与站务' },
+  { path: '/about',      label: '关于本站', hint: '模型归属与网站工程' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -2028,12 +2028,12 @@ PAGES['/'] = {
         <div>
           <span class="eyebrow">Colophon</span>
           <p class="title" style="margin-top:.6rem">模型与网站</p>
-          <p class="muted" style="margin-top:.5rem;font-size:.9rem">模型由 NOYE 组织研发与发布；网站设计、界面工程与运维由 Skyline 负责。</p>
+          <p class="muted" style="margin-top:.5rem;font-size:.9rem">NOYE Geocentric 2.1 由 NOYE 组织研发并发布开放权重；本站由 Skyline Engineering 设计、开发并持续维护。</p>
         </div>
         <div class="credit" style="font-size:.86rem">
           <span><b>${CFG.credit.enPrimary}</b></span>
           <span>${CFG.credit.enSecondary}</span>
-          <a href="#/about" data-link style="color:var(--md-primary);margin-top:.4rem">关于本站 →</a>
+          <a href="#/about" data-link style="color:var(--md-primary);margin-top:.4rem">了解网站工程 →</a>
         </div>
       </div>
     </section>`;
@@ -2752,7 +2752,7 @@ PAGES['/about'] = {
       ${pageHead({
         crumb: '关于本站',
         title: '关于 NOYE Geocentric 2.1',
-        lead: '模型由 NOYE 组织研发与发布。Skyline 负责本站的设计、界面工程与运维。',
+        lead: '模型由 NOYE 组织研发与发布。本站由 Skyline Engineering 设计、开发并维护，让模型规格、评测证据与开放权重都能被清楚地查阅与获取。',
       })}
 
       <section class="section--tight">
@@ -2762,12 +2762,12 @@ PAGES['/about'] = {
             <p class="muted" style="font-size:.9rem">NOYE 组织负责模型架构、训练、评测与开放权重发布。当前公开版本为 NOYE Geocentric 2.1（1228），GGUF · Q8_0，许可 Apache-2.0。</p>
           </div>
           <div class="card card--hoverable" data-reveal>
-            ${ic('i-terminal')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">网站设计与工程 · Skyline</h3>
-            <p class="muted" style="font-size:.9rem">单个自包含 HTML 文件，无运行时依赖。哈希路由、滚动揭示、字符级标题动效、命令面板与无障碍降级均由 Skyline 设计与实现。</p>
+            ${ic('i-terminal')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">网站工程 · Skyline Engineering</h3>
+            <p class="muted" style="font-size:.9rem">围绕模型信息披露设计阅读路径：从规格总览到能力实测、榜单对比与训练证据，每一处数字都有对应的说明与出处。界面、动效与交互由 Skyline Engineering 设计实现。</p>
           </div>
           <div class="card card--hoverable" data-reveal>
-            ${ic('i-globe')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">站点运维 · Skyline</h3>
-            <p class="muted" style="font-size:.9rem">托管、TLS、缓存与可用性由 Skyline 维护。模型权重的发布与校验值以 NOYE 组织名义提供。</p>
+            ${ic('i-globe')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">站点运维 · Skyline Engineering</h3>
+            <p class="muted" style="font-size:.9rem">负责托管、传输安全、缓存策略与可用性保障，并让下载入口与 NOYE 的 Release 发布保持同步；权重完整性由 NOYE 公布的 SHA-256 校验值把关。</p>
           </div>
         </div>
       </section>
@@ -2783,34 +2783,36 @@ PAGES['/about'] = {
             <span>${c.zhPrimary}</span>
             <span>${c.zhSecondary}</span>
           </div>
-          <p class="footnote" style="margin-top:.9rem">模型归属与网站署名分别列出；Skyline 仅承担网站侧的设计、工程与运维。</p>
+          <p class="footnote" style="margin-top:.9rem">NOYE 组织对模型、评测与权重发布拥有唯一署名权；Skyline Engineering 负责本网站的工程实现与长期维护。</p>
         </div>
       </section>
 
       <section class="section">
-        <h2 class="title" data-reveal>这个网站是怎么搭起来的</h2>
+        <h2 class="title" data-reveal>关于本站</h2>
+        <p class="lead" style="margin:.6rem 0 1.3rem" data-reveal>一个面向使用者的模型官网，应当让事实容易找到、让下载足够可靠、让不同设备上的阅读体验保持一致。本站由 Skyline Engineering 围绕这几件事构建。</p>
         <div class="grid grid-2" style="margin-top:1.2rem">
-          <div class="card" data-reveal>
-            <span class="card__label">交付形式</span>
-            <dl class="kv" style="margin-top:1rem">
-              <div class="kv__row"><dt class="kv__k">格式</dt><dd class="kv__v">单个 HTML 文件</dd></div>
-              <div class="kv__row"><dt class="kv__k">运行时依赖</dt><dd class="kv__v">无</dd></div>
-              <div class="kv__row"><dt class="kv__k">字体</dt><dd class="kv__v">中文衬线 + 英文花体</dd></div>
-              <div class="kv__row"><dt class="kv__k">路由</dt><dd class="kv__v">哈希路由，单文件</dd></div>
-            </dl>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-sliders')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">清晰的信息层级</h3>
+            <p class="muted" style="font-size:.9rem">把模型规格、能力边界、评测方法与逐项结果分层呈现，胜 / 平 / 负与评测条件一并公开，让结论有据可查，而不是藏在宣传语里。</p>
           </div>
-          <div class="card" data-reveal>
-            <span class="card__label">渲染规格</span>
-            <div class="stack" style="margin-top:1rem;gap:.6rem">
-              <div class="row-flex" style="justify-content:space-between"><span>默认规格</span><span class="footnote">按设备能力分级，可手动切换</span></div>
-              <div class="row-flex" style="justify-content:space-between"><span>减少动态效果</span><span class="footnote">跟随系统无障碍偏好</span></div>
-            </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-spark')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">克制而流畅的动效</h3>
+            <p class="muted" style="font-size:.9rem">页面转场、内容揭示与交互反馈遵循统一的节奏，动效服务于阅读而非干扰阅读；表现随设备能力自适应，并尊重系统的「减少动态效果」偏好。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-terminal')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">全键盘与跨设备可用</h3>
+            <p class="muted" style="font-size:.9rem">所有页面与快捷操作均可通过键盘完成，命令面板提供即时跳转；从桌面宽屏到手机窄屏保持同一套清晰的信息结构。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-shield')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">可信的下载引导</h3>
+            <p class="muted" style="font-size:.9rem">权重路径直连 NOYE 的 GitHub Release，提供分卷合并步骤与逐文件 SHA-256 校验值；校验信息以可复制的纯文本呈现，便于逐项核对。</p>
           </div>
         </div>
+        <p class="footnote" style="margin-top:1rem" data-reveal>网站由 Skyline Engineering 构建与维护；模型相关的技术结论、评测数据与权重发布均归 NOYE 组织所有。</p>
       </section>
 
       <section class="section">
-        <h2 class="title" data-reveal">官方入口与隐私</h2>
+        <h2 class="title" data-reveal>官方入口与隐私</h2>
         <div class="grid grid-auto" style="margin-top:1.2rem">
           <div class="card card--hoverable" data-reveal>
             ${ic('i-globe')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">NOYE 组织</h3>
@@ -2831,7 +2833,6 @@ PAGES['/about'] = {
     </div>`;
   },
 };
-
 /* ------------------------------------------------------------------ */
 boot();
 
