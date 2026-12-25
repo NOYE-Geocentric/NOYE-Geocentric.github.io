@@ -1735,16 +1735,22 @@ const nav = $('#nav');
 const navGlider = $('#nav-glider');
 const menuBtn = $('#menu-btn');
 const appbar = $('.appbar');
+let navGliderPlaced = false;
 function moveNavGlider() {
   if (!navGlider || innerWidth <= 860) { navGlider?.classList.remove('is-ready'); return; }
   const active = $('#nav a[aria-current="page"]', nav);
   if (!active) { navGlider.classList.remove('is-ready'); return; }
+  if (!navGliderPlaced) navGlider.style.transition = 'none';
   const navRect = nav.getBoundingClientRect();
   const actRect = active.getBoundingClientRect();
   const border = parseFloat(getComputedStyle(nav).borderLeftWidth) || 0;
   navGlider.style.width = actRect.width + 'px';
   navGlider.style.transform = 'translateX(' + (actRect.left - navRect.left - border) + 'px)';
   navGlider.classList.add('is-ready');
+  if (!navGliderPlaced) {
+    navGliderPlaced = true;
+    requestAnimationFrame(() => { navGlider.style.transition = ''; });
+  }
 }
 addEventListener('resize', () => moveNavGlider(), { passive: true });
 requestAnimationFrame(() => moveNavGlider());
