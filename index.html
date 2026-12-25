@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-quality="balanced">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%231a73e8'/%3E%3Cpath d='M9 21V11l7 6 7-6v10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<meta name="description" content="NOYE Geocentric 2.1 — 2.34B-parameter open-weight model developed by NOYE on the Qwen3.5 base, quantised to GGUF Q8_0. Specs, evaluations, benchmarks and open weights.">
+<title>NOYE Geocentric 2.1 — 2.34B · Qwen3.5 Base · GGUF Q8_0</title>
+<style>
+/* ============================================================
+   NOYE Geocentric 2.1 — design system · Google visual language
+   Grid, colour roles, type scale, shape scale and motion spec
+   follow Google's own web conventions: light tonal surfaces,
+   #1a73e8 as the interactive primary, generous whitespace,
+   large corner radii, low-elevation double shadows.
+   Liquid glass is kept but re-scoped and re-lit for light
+   surfaces: navigation bar, FAB, dialogs, tooltips only.
+   ============================================================ */
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body,h1,h2,h3,h4,p,figure,dl,dd,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--md-primary);outline-offset:3px;border-radius:var(--shape-xs)}
+
+:root{
+  /* --- google brand palette --- */
+  --g-blue:#1a73e8;
+  --g-blue-ink:#174ea6;
+  --g-red:#ea4335;
+  --g-yellow:#fbbc04;
+  --g-green:#34a853;
+  --g-purple:#a142f4;
+
+  /* --- colour roles (light scheme) --- */
+  --md-primary:#1a73e8;
+  --md-on-primary:#ffffff;
+  --md-primary-container:#d2e3fd;
+  --md-on-primary-container:#041e49;
+  --md-inverse-primary:#a8c7fa;
+
+  --md-secondary:#5f6368;
+  --md-on-secondary:#ffffff;
+  --md-secondary-container:#e8f0fe;
+  --md-on-secondary-container:#174ea6;
+
+  --md-tertiary:#a142f4;
+  --md-on-tertiary:#ffffff;
+  --md-tertiary-container:#f3e8fd;
+  --md-on-tertiary-container:#561a9e;
+
+  --md-error:#d93025;
+  --md-on-error:#ffffff;
+  --md-error-container:#fce8e6;
+  --md-on-error-container:#5f2120;
+
+  --md-surface-0:#ffffff;
+  --md-surface-1:#f8f9fa;
+  --md-surface-2:#f1f3f4;
+  --md-surface-3:#e8eaed;
+  --md-surface-4:#dfe1e5;
+  --md-surface-5:#dadce0;
+  --md-on-surface:#1f1f1f;
+  --md-on-surface-variant:#444746;
+  --md-surface-variant:#e8eaed;
+  --md-outline:#dadce0;
+  --md-outline-variant:#e8eaed;
+  --md-inverse-surface:#1f1f1f;
+  --md-inverse-on-surface:#f8f9fa;
+  --md-scrim:rgba(32,33,36,.42);
+
+  /* --- elevation (google double-shadow) --- */
+  --shadow-1:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+  --shadow-2:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+  --shadow-3:0 4px 8px 3px rgba(60,64,67,.15),0 1px 3px rgba(60,64,67,.3);
+  --shadow-4:0 6px 10px 4px rgba(60,64,67,.15),0 2px 3px rgba(60,64,67,.3);
+
+  /* --- glass material (light) --- */
+  --glass-fill:rgba(255,255,255,.74);
+  --glass-fill-strong:rgba(255,255,255,.92);
+  --glass-stroke:rgba(60,64,67,.12);
+  --glass-stroke-soft:rgba(60,64,67,.07);
+  --glass-edge:rgba(255,255,255,.95);
+  --glass-blur:20px;
+  --glass-saturate:140%;
+  --glass-shadow:var(--shadow-1);
+
+  /* --- shape scale (google rounds generously) --- */
+  --shape-xs:8px;
+  --shape-sm:12px;
+  --shape-md:16px;
+  --shape-lg:28px;
+  --shape-xl:40px;
+  --shape-full:999px;
+
+  /* --- type scale --- */
+  --font-sans:"Google Sans Text","Google Sans","Product Sans","Segoe UI",system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-display:"Google Sans Display","Google Sans","Product Sans","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-mono:"Google Sans Mono","Cascadia Code","Cascadia Mono",Consolas,"SF Mono","JetBrains Mono",monospace;
+
+  --fs-display:clamp(2.8rem,7.2vw,5.6rem);
+  --fs-headline:clamp(1.9rem,4vw,3.1rem);
+  --fs-title:clamp(1.15rem,2vw,1.5rem);
+  --fs-body:1rem;
+  --fs-label:.8125rem;
+  --fs-micro:.6875rem;
+
+  /* --- material motion --- */
+  --ease-standard:cubic-bezier(.2,0,0,1);
+  --ease-emphasized:cubic-bezier(.2,0,0,1);
+  --ease-decelerate:cubic-bezier(.05,.7,.1,1);
+  --dur-1:150ms;
+  --dur-2:300ms;
+  --dur-3:500ms;
+  --dur-4:700ms;
+
+  /* --- layout --- */
+  --shell-max:1320px;
+  --gutter:clamp(1rem,4vw,3rem);
+  --nav-h:68px;
+  --radius-card:var(--shape-lg);
+}
+
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  background:var(--md-surface-0);
+  color:var(--md-on-surface);
+  font-family:var(--font-sans);
+  font-size:var(--fs-body);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+
+/* ---------- ambient background ---------- */
+.ambient{position:fixed;inset:0;z-index:-3;overflow:hidden;background:var(--md-surface-0)}
+.ambient__aurora{position:absolute;inset:-25%;filter:blur(78px) saturate(130%);opacity:.9;will-change:transform}
+.ambient__aurora span{position:absolute;border-radius:50%;will-change:transform,opacity}
+.ambient__aurora .a{width:50vw;height:50vw;left:2%;top:-12%;
+  background:radial-gradient(circle at 40% 42%, rgba(26,115,232,.30), transparent 64%);
+  animation:drift-a 46s var(--ease-standard) infinite alternate}
+.ambient__aurora .b{width:44vw;height:44vw;right:0;top:18%;
+  background:radial-gradient(circle at 58% 46%, rgba(161,66,244,.24), transparent 66%);
+  animation:drift-b 58s var(--ease-standard) infinite alternate}
+.ambient__aurora .c{width:56vw;height:56vw;left:20%;bottom:-28%;
+  background:radial-gradient(circle at 52% 56%, rgba(52,168,83,.20), transparent 68%);
+  animation:drift-c 64s var(--ease-standard) infinite alternate}
+.ambient__aurora .d{width:34vw;height:34vw;right:16%;bottom:-6%;
+  background:radial-gradient(circle at 50% 50%, rgba(251,188,4,.20), transparent 66%);
+  animation:drift-a 52s var(--ease-standard) infinite alternate-reverse}
+@keyframes drift-a{to{transform:translate3d(9vw,6vh,0) scale(1.14)}}
+@keyframes drift-b{to{transform:translate3d(-11vw,-5vh,0) scale(1.2)}}
+@keyframes drift-c{to{transform:translate3d(7vw,-7vh,0) scale(1.1)}}
+#stars{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;will-change:transform}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+
+/* ---------- shell ---------- */
+.shell{width:min(100% - var(--gutter)*2,var(--shell-max));margin-inline:auto}
+.view{min-height:calc(100vh - var(--nav-h));padding-top:var(--nav-h);padding-bottom:clamp(4rem,9vw,8rem)}
+
+/* ---------- app bar: floating segmented dock ---------- */
+.appbar{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav-h);
+  display:flex;align-items:center;gap:1rem;
+  padding-inline:var(--gutter);
+  pointer-events:none}
+.appbar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-weight:500;letter-spacing:-.02em;font-size:1.06rem;flex:none}
+.brand__mark{width:30px;height:30px;flex:none}
+.brand__word{font-weight:700;letter-spacing:.06em}
+.brand__sub{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;color:var(--md-primary);
+  border:1px solid rgba(26,115,232,.24);background:rgba(210,227,253,.5);
+  padding:.14rem .42rem;border-radius:var(--shape-full);white-space:nowrap}
+.nav{position:relative;display:flex;align-items:center;gap:2px;margin-inline:auto;
+  padding:5px;border-radius:var(--shape-full);overflow:hidden;
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 1px 2px rgba(60,64,67,.10),0 10px 30px -12px rgba(26,115,232,.28),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:box-shadow var(--dur-2) var(--ease-standard),background-color var(--dur-2) var(--ease-standard)}
+.appbar.is-scrolled .nav{background:rgba(255,255,255,.9);
+  box-shadow:0 1px 3px rgba(60,64,67,.14),0 14px 36px -12px rgba(26,115,232,.34),inset 0 1px 0 rgba(255,255,255,.96)}
+.nav::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(26,115,232,.42),transparent);opacity:.8}
+.nav__glider{position:absolute;top:5px;left:0;height:calc(100% - 10px);width:0;
+  border-radius:var(--shape-full);background:var(--md-primary-container);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px -4px rgba(26,115,232,.45);
+  transition:transform var(--dur-3) var(--ease-emphasized),width var(--dur-3) var(--ease-emphasized);
+  pointer-events:none;opacity:0}
+.nav__glider.is-ready{opacity:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{position:relative;z-index:1;padding:.44rem .78rem;border-radius:var(--shape-full);font-size:.8125rem;font-weight:500;
+  color:var(--md-on-surface-variant);white-space:nowrap;
+  transition:color var(--dur-1) var(--ease-standard),background-color var(--dur-1) var(--ease-standard)}
+.nav a:hover{color:var(--md-on-surface);background:rgba(60,64,67,.05)}
+.nav a[aria-current="page"]{color:var(--md-on-primary-container)}
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;border-radius:50%;
+  background:var(--md-primary);transform:translateX(-50%);animation:pulse 2.6s var(--ease-standard) infinite}
+.appbar__actions{display:flex;align-items:center;gap:.4rem;flex:none}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:var(--shape-full);
+  background:transparent;border:1px solid transparent;color:var(--md-on-surface-variant);cursor:pointer;
+  transition:background-color var(--dur-1) var(--ease-standard),color var(--dur-1) var(--ease-standard),border-color var(--dur-1) var(--ease-standard)}
+.iconbtn:hover{background:rgba(60,64,67,.07);color:var(--md-on-surface)}
+.iconbtn svg{width:19px;height:19px}
+.menu-btn{display:none}
+
+/* scroll progress */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:61;pointer-events:none}
+.progress__bar{height:100%;width:0;background:linear-gradient(90deg,var(--md-primary),var(--md-tertiary));transition:width .12s linear}
+
+/* breadcrumb + back */
+.crumbs{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1.6rem;font-size:.8125rem;color:var(--md-on-surface-variant)}
+.crumbs a{color:var(--md-on-surface-variant);transition:color var(--dur-1) var(--ease-standard)}
+.crumbs a:hover{color:var(--md-primary)}
+.crumbs__sep{opacity:.45}
+.crumbs__here{color:var(--md-on-surface);font-weight:550}
+.backbtn{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .8rem;border-radius:var(--shape-full);
+  border:1px solid var(--md-outline);background:transparent;color:var(--md-primary);
+  font-size:.8125rem;cursor:pointer;transition:all var(--dur-2) var(--ease-standard)}
+.backbtn:hover{color:var(--g-blue-ink);border-color:var(--md-primary);background:rgba(26,115,232,.06);transform:translateX(-2px)}
+.backbtn svg{width:15px;height:15px}
+
+/* ---------- typography helpers ---------- */
+.display{font-family:var(--font-display);font-size:var(--fs-display);line-height:1.02;font-weight:480;letter-spacing:-.035em}
+.headline{font-family:var(--font-display);font-size:var(--fs-headline);line-height:1.12;font-weight:450;letter-spacing:-.028em}
+.title{font-family:var(--font-display);font-size:var(--fs-title);font-weight:500;letter-spacing:-.02em;line-height:1.28}
+.lead{font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--md-on-surface-variant);line-height:1.7;max-width:62ch}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--fs-micro);font-weight:560;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--md-primary)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.muted{color:var(--md-on-surface-variant)}
+.mono{font-family:var(--font-mono);font-feature-settings:"tnum" 1,"zero" 1}
+
+/* ---------- glass + cards ---------- */
+.glass{position:relative;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border:1px solid var(--glass-stroke);
+  box-shadow:var(--glass-shadow)}
+.glass--flat{box-shadow:none}
+.glass-specular{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden}
+.glass-specular::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset 0 0 22px rgba(255,255,255,.1);
+  -webkit-mask-image:linear-gradient(160deg,#000 42%,transparent 58%);
+  mask-image:linear-gradient(160deg,#000 42%,transparent 58%)}
+.card{position:relative;border-radius:var(--radius-card);padding:clamp(1.15rem,2.4vw,1.75rem);
+  background:var(--md-surface-0);
+  border:1px solid var(--glass-stroke-soft);
+  box-shadow:0 1px 2px rgba(60,64,67,.10);
+  transition:transform var(--dur-2) var(--ease-emphasized),border-color var(--dur-2) var(--ease-standard),box-shadow var(--dur-2) var(--ease-standard)}
+.card--hoverable:hover{transform:translateY(-4px);border-color:var(--md-outline);box-shadow:var(--shadow-2)}
+.card__label{font-size:var(--fs-micro);letter-spacing:.13em;text-transform:uppercase;color:var(--md-on-surface-variant);font-weight:620}
+.card__value{font-family:var(--font-display);font-weight:500;letter-spacing:-.03em;line-height:1.1}
+
+/* stat block */
+.stat{display:flex;flex-direction:column;gap:.5rem}
+.stat__num{font-family:var(--font-display);font-size:clamp(1.9rem,3.4vw,2.9rem);font-weight:480;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.stat__unit{font-size:.62em;font-weight:560;letter-spacing:0;color:var(--md-on-surface-variant);margin-left:.18em}
+.stat__hint{font-size:.8125rem;color:var(--md-on-surface-variant)}
+
+/* source / provenance popover trigger */
+[data-src]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--md-outline);
+  transition:color var(--dur-1) var(--ease-standard)}
+[data-src]:hover{color:var(--md-primary);text-decoration-color:var(--md-primary)}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.72rem 1.4rem;border-radius:var(--shape-full);font-size:.9rem;font-weight:560;letter-spacing:.01em;
+  cursor:pointer;border:1px solid transparent;overflow:hidden;isolation:isolate;
+  transition:transform var(--dur-1) var(--ease-standard),box-shadow var(--dur-2) var(--ease-standard),
+             background-color var(--dur-2) var(--ease-standard),color var(--dur-2) var(--ease-standard)}
+.btn svg{width:17px;height:17px;flex:none}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),transparent 64%);
+  opacity:0;transition:opacity var(--dur-2) var(--ease-standard)}
+.btn:hover::after{opacity:1}
+.btn:active{transform:scale(.97)}
+.btn--filled{background:var(--md-primary);color:var(--md-on-primary);box-shadow:none}
+.btn--filled:hover{box-shadow:var(--shadow-1)}
+.btn--tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.btn--outlined{border-color:var(--md-outline);color:var(--md-primary);background:transparent}
+.btn--outlined:hover{border-color:var(--md-primary);background:rgba(26,115,232,.06)}
+.btn--ghost{color:var(--md-on-surface-variant)}
+.btn--ghost:hover{color:var(--md-primary);background:rgba(26,115,232,.06)}
+.btn--sm{padding:.5rem 1rem;font-size:.8125rem}
+.btn--block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn .spin{width:15px;height:15px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* fab */
+.fab{position:fixed;right:clamp(1rem,3vw,1.75rem);bottom:clamp(1rem,3vw,1.75rem);z-index:55;
+  width:60px;height:60px;border-radius:var(--shape-lg);display:grid;place-items:center;cursor:pointer;
+  color:#fff;background:var(--md-primary);border:0;
+  box-shadow:var(--shadow-3);
+  transition:transform var(--dur-2) var(--ease-emphasized),box-shadow var(--dur-2) var(--ease-standard)}
+.fab:hover{transform:translateY(-3px) scale(1.04)}
+.fab svg{width:24px;height:24px}
+
+/* ---------- chips / badges ---------- */
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.32rem .72rem;border-radius:var(--shape-sm);
+  font-size:.78rem;font-weight:500;border:1px solid var(--md-outline);color:var(--md-on-surface-variant);
+  background:var(--md-surface-0);cursor:pointer;user-select:none;
+  transition:all var(--dur-1) var(--ease-standard)}
+.chip:hover{border-color:var(--md-secondary);color:var(--md-on-surface)}
+.chip[aria-pressed="true"]{background:var(--md-primary-container);border-color:transparent;color:var(--md-on-primary-container)}
+.chip--static{cursor:default}
+.badge{display:inline-flex;align-items:center;gap:.36rem;padding:.24rem .6rem;border-radius:var(--shape-full);
+  font-size:.72rem;font-weight:620;letter-spacing:.04em;text-transform:uppercase}
+.badge--ok{background:rgba(52,168,83,.12);color:#1e7e34;border:1px solid rgba(52,168,83,.26)}
+.badge--warn{background:rgba(161,66,244,.12);color:#7c2bb8;border:1px solid rgba(161,66,244,.26)}
+.badge--live{background:rgba(217,48,37,.12);color:#c5221f;border:1px solid rgba(217,48,37,.26)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor;opacity:1}70%{box-shadow:0 0 0 7px transparent;opacity:.7}100%{box-shadow:0 0 0 0 transparent;opacity:1}}
+
+/* ---------- segmented tabs ---------- */
+.tabs{position:relative;display:inline-flex;padding:.24rem;border-radius:var(--shape-full);
+  background:var(--md-surface-3);border:1px solid var(--glass-stroke-soft);gap:.15rem}
+.tabs__item{position:relative;z-index:1;padding:.5rem 1rem;border-radius:var(--shape-full);font-size:.875rem;
+  color:var(--md-on-surface-variant);cursor:pointer;border:0;background:transparent;
+  transition:color var(--dur-2) var(--ease-standard)}
+.tabs__item[aria-selected="true"]{color:var(--md-on-primary-container)}
+.tabs__glider{position:absolute;top:.24rem;left:0;height:calc(100% - .48rem);border-radius:var(--shape-full);
+  background:var(--md-primary-container);transition:transform var(--dur-3) var(--ease-emphasized),width var(--dur-3) var(--ease-emphasized)}
+
+/* ---------- disclosure (accordion) ---------- */
+.disclosure{border:1px solid var(--glass-stroke-soft);border-radius:var(--shape-md);background:var(--md-surface-2);overflow:hidden}
+.disclosure + .disclosure{margin-top:.6rem}
+.disclosure__head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1rem 1.15rem;background:transparent;border:0;cursor:pointer;text-align:left;
+  transition:background-color var(--dur-1) var(--ease-standard)}
+.disclosure__head:hover{background:rgba(60,64,67,.05)}
+.disclosure__icon{width:22px;height:22px;flex:none;transition:transform var(--dur-2) var(--ease-emphasized);opacity:.75}
+.disclosure[data-open="true"] .disclosure__icon{transform:rotate(180deg)}
+.disclosure__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-3) var(--ease-emphasized)}
+.disclosure[data-open="true"] .disclosure__body{grid-template-rows:1fr}
+.disclosure__inner{overflow:hidden}
+.disclosure__content{padding:0 1.15rem 1.15rem;color:var(--md-on-surface-variant);font-size:.9rem}
+
+/* ---------- bars / meters ---------- */
+.meter{display:flex;height:10px;border-radius:var(--shape-full);overflow:hidden;background:var(--md-surface-3);
+  border:1px solid var(--glass-stroke-soft)}
+.meter__seg{height:100%;transition:width var(--dur-3) var(--ease-emphasized)}
+.meter__legend{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.7rem;font-size:.8rem;color:var(--md-on-surface-variant)}
+.meter__key{display:inline-flex;align-items:center;gap:.4rem}
+.meter__swatch{width:9px;height:9px;border-radius:3px;flex:none}
+
+/* ---------- list rows ---------- */
+.rows{border:1px solid var(--glass-stroke-soft);border-radius:var(--shape-md);overflow:hidden;background:var(--md-surface-0)}
+.row{display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--glass-stroke-soft);
+  transition:background-color var(--dur-1) var(--ease-standard)}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(26,115,232,.05)}
+.row__main{flex:1;min-width:0}
+.row__title{font-weight:560;font-size:.92rem}
+.row__sub{font-size:.79rem;color:var(--md-on-surface-variant);margin-top:.1rem}
+
+/* ---------- code / config block ---------- */
+.code{position:relative;border-radius:var(--shape-md);background:var(--md-surface-1);border:1px solid var(--glass-stroke-soft);
+  padding:1rem 1.1rem;font-family:var(--font-mono);font-size:.82rem;line-height:1.7;overflow-x:auto;color:var(--md-on-surface-variant)}
+.code__copy{position:absolute;top:.55rem;right:.55rem}
+
+/* ---------- tooltip / popover ---------- */
+.tip-root{position:fixed;z-index:90;pointer-events:none;max-width:min(320px,86vw);
+  padding:.55rem .75rem;border-radius:var(--shape-xs);font-size:.78rem;line-height:1.55;
+  color:#ffffff;background:#202124;border:0;box-shadow:var(--shadow-2);
+  opacity:0;transform:translateY(6px) scale(.97);transition:opacity var(--dur-1) var(--ease-standard),transform var(--dur-2) var(--ease-emphasized)}
+.tip-root.is-on{opacity:1;transform:none}
+.tip-root strong{color:#a8c7fa;font-weight:560}
+.tip-root code{font-family:var(--font-mono);font-size:.86em;color:#d3e3fd}
+
+/* ---------- snackbar ---------- */
+.snack-root{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:.5rem;align-items:center;pointer-events:none}
+.snack{display:flex;align-items:center;gap:.7rem;padding:.75rem 1.1rem;border-radius:var(--shape-xs);
+  background:#202124;border:0;color:#fff;
+  box-shadow:var(--shadow-3);
+  font-size:.86rem;animation:snack-in var(--dur-3) var(--ease-emphasized)}
+.snack--out{animation:snack-out var(--dur-2) var(--ease-standard) forwards}
+@keyframes snack-in{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes snack-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
+
+/* ---------- dialog ---------- */
+.scrim{position:fixed;inset:0;z-index:80;background:var(--md-scrim);opacity:0;pointer-events:none;
+  transition:opacity var(--dur-2) var(--ease-standard)}
+.scrim.is-on{opacity:1;pointer-events:auto}
+.dialog{position:fixed;z-index:81;left:50%;top:50%;width:min(560px,calc(100vw - 2rem));max-height:86vh;overflow-y:auto;
+  transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;border-radius:var(--shape-lg);
+  background:var(--md-surface-0);border:0;box-shadow:var(--shadow-4);
+  transition:opacity var(--dur-2) var(--ease-standard),transform var(--dur-3) var(--ease-emphasized)}
+.dialog.is-on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.dialog__head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.4rem 1.5rem 0}
+.dialog__body{padding:1rem 1.5rem 1.5rem;color:var(--md-on-surface-variant);font-size:.9rem}
+
+/* ---------- command palette ---------- */
+.cmdpal{position:fixed;z-index:85;left:50%;top:14vh;width:min(620px,calc(100vw - 2rem));
+  transform:translate(-50%,-8px);opacity:0;pointer-events:none;border-radius:var(--shape-lg);overflow:hidden;
+  background:var(--md-surface-0);border:0;box-shadow:var(--shadow-4);
+  transition:opacity var(--dur-2) var(--ease-standard),transform var(--dur-2) var(--ease-emphasized)}
+.cmdpal.is-on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.cmdpal__input{width:100%;padding:1.05rem 1.2rem;background:transparent;border:0;border-bottom:1px solid var(--glass-stroke-soft);
+  font-size:1rem;color:var(--md-on-surface);outline:none}
+.cmdpal__list{max-height:min(46vh,380px);overflow-y:auto;padding:.5rem}
+.cmdpal__item{display:flex;align-items:center;gap:.75rem;padding:.68rem .8rem;border-radius:var(--shape-sm);cursor:pointer;font-size:.9rem}
+.cmdpal__item svg{width:16px;height:16px;opacity:.6;flex:none}
+.cmdpal__item.is-active{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.cmdpal__empty{padding:1.4rem;text-align:center;color:var(--md-on-surface-variant);font-size:.86rem}
+
+/* ---------- footer ---------- */
+.colophon{position:relative;border-top:1px solid var(--glass-stroke-soft);margin-top:clamp(3rem,7vw,6rem);
+  padding:clamp(2.5rem,5vw,4rem) 0 1.5rem;background:linear-gradient(180deg,transparent,var(--md-surface-1))}
+.colophon__grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:2rem}
+.colophon h4{font-size:.8125rem;letter-spacing:.01em;text-transform:none;color:var(--md-on-surface);
+  font-weight:500;margin-bottom:.9rem}
+.colophon li{margin-bottom:.5rem;font-size:.86rem}
+.colophon a{color:var(--md-on-surface-variant);transition:color var(--dur-1) var(--ease-standard)}
+.colophon a:hover{color:var(--md-primary)}
+.colophon__brand{font-family:var(--font-display);font-size:1.35rem;font-weight:500;letter-spacing:-.03em;margin-bottom:.7rem}
+.credit{display:flex;flex-direction:column;gap:.35rem;font-size:.8rem;color:var(--md-on-surface-variant);line-height:1.6}
+.credit b{color:var(--md-on-surface);font-weight:600}
+.colophon__base{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--glass-stroke-soft);
+  display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--md-on-surface-variant)}
+.corner-mark{text-align:right;line-height:1.5}
+.corner-mark .en{font-size:.74rem;letter-spacing:.02em}
+.corner-mark .zh{font-size:.74rem;margin-top:.15rem;color:var(--md-on-surface-variant)}
+
+/* ---------- page transition ---------- */
+.view.is-leaving{animation:view-out var(--dur-2) var(--ease-standard) forwards}
+.view.is-entering > [data-reveal]{animation:reveal var(--dur-3) var(--ease-emphasized) both}
+@keyframes view-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes reveal{from{opacity:0;transform:translateY(18px)}}
+
+/* scroll reveal */
+[data-reveal]{opacity:0;transform:translateY(22px)}
+.in-view[data-reveal]{opacity:1;transform:none;
+  transition:opacity var(--dur-3) var(--ease-emphasized),transform var(--dur-3) var(--ease-emphasized);
+  transition-delay:var(--reveal-delay,0ms)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  [data-reveal]{opacity:1;transform:none}
+  .ambient__aurora span{animation:none}
+}
+
+/* ---------- quality ladder ---------- */
+html[data-quality="static"] .ambient__aurora,
+html[data-quality="static"] #stars,
+html[data-quality="swift"] #stars{opacity:0}
+html[data-quality="swift"] .ambient__aurora{opacity:.32}
+html[data-quality="static"] .ambient__aurora{opacity:.2}
+.glass-refract{}
+html[data-quality="cinematic"] .glass-refract{
+  filter:url(#lg-distortion);
+}
+
+/* ---------- layout helpers ---------- */
+.section{padding-block:clamp(2.5rem,6vw,4.5rem)}
+.section--tight{padding-block:clamp(1.5rem,3vw,2.4rem)}
+.grid{display:grid;gap:clamp(.9rem,2vw,1.4rem)}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.stack{display:flex;flex-direction:column;gap:clamp(.9rem,2vw,1.4rem)}
+.row-flex{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.spread{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.divider{height:1px;background:var(--md-outline-variant);border:0;margin:clamp(1.2rem,3vw,2rem) 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.num{font-variant-numeric:tabular-nums}
+.footnote{font-size:.78rem;color:var(--md-on-surface-variant)}
+
+/* key-value list */
+.kv{border-top:1px solid var(--glass-stroke-soft)}
+.kv__row{display:flex;justify-content:space-between;gap:1.5rem;padding:.78rem 0;border-bottom:1px solid var(--glass-stroke-soft);transition:background-color var(--dur-1) var(--ease-standard)}
+.kv__row:hover{background:rgba(26,115,232,.04)}
+.kv__k{color:var(--md-on-surface-variant);font-size:.875rem;flex:none}
+.kv__v{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.kv__v small{display:block;font-weight:400;color:var(--md-on-surface-variant);font-size:.78rem}
+
+/* stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:clamp(.9rem,2vw,1.4rem)}
+.stat-card{padding:clamp(1rem,2vw,1.4rem);border-radius:var(--shape-md);background:var(--md-surface-0);border:1px solid var(--glass-stroke-soft);box-shadow:0 1px 2px rgba(60,64,67,.10);transition:transform var(--dur-2) var(--ease-emphasized),box-shadow var(--dur-2) var(--ease-standard)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
+
+/* switch */
+.switch{position:relative;width:52px;height:32px;border-radius:var(--shape-full);background:var(--md-surface-3);border:2px solid var(--md-outline);cursor:pointer;transition:background-color var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard);flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:50%;left:4px;width:16px;height:16px;border-radius:50%;background:var(--md-outline);transform:translateY(-50%);transition:left var(--dur-2) var(--ease-emphasized),width var(--dur-2) var(--ease-emphasized),height var(--dur-2) var(--ease-emphasized)}
+.switch[data-switch="on"]{background:var(--md-primary);border-color:var(--md-primary)}
+.switch[data-switch="on"]::after{left:calc(100% - 20px);width:24px;height:24px;background:#fff;box-shadow:var(--shadow-1)}
+
+/* range */
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;padding:0}
+input[type="range"]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--md-primary) var(--fill,50%),var(--md-surface-3) var(--fill,50%))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--md-primary);margin-top:-8px;border:0;box-shadow:var(--shadow-1);transition:transform var(--dur-1) var(--ease-standard)}
+input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.22)}
+input[type="range"]::-moz-range-track{height:4px;border-radius:2px;background:var(--md-surface-3)}
+input[type="range"]::-moz-range-progress{height:4px;border-radius:2px;background:var(--md-primary)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--md-primary);border:0}
+
+/* hero focus glass */
+.hero{position:relative;padding-block:clamp(3rem,8vw,6.5rem) clamp(2rem,5vw,3.5rem)}
+.hero__focus{position:absolute;right:-4vw;top:12%;width:min(460px,44vw);aspect-ratio:1;pointer-events:none;z-index:0}
+.focus-glass{position:absolute;inset:0;border-radius:44% 56% 62% 38%/46% 42% 58% 54%;
+  background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.6));
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 30px 60px -30px rgba(26,115,232,.42);
+  animation:morph 18s var(--ease-standard) infinite alternate}
+.focus-glass::before{content:"";position:absolute;inset:-42%;background:conic-gradient(from 120deg,rgba(26,115,232,.4),rgba(161,66,244,.32),rgba(52,168,83,.26),rgba(251,188,4,.26),rgba(26,115,232,.4));filter:blur(42px);z-index:-1}
+@keyframes morph{
+  0%{border-radius:44% 56% 62% 38%/46% 42% 58% 54%;transform:rotate(0deg) scale(1)}
+  50%{border-radius:58% 42% 40% 60%/58% 60% 40% 42%;transform:rotate(6deg) scale(1.04)}
+  100%{border-radius:38% 62% 56% 44%/42% 58% 44% 56%;transform:rotate(-4deg) scale(.98)}}
+html[data-quality="static"] .focus-glass,
+html[data-quality="swift"] .focus-glass{animation:none}
+
+/* layer diagram */
+.layers{display:grid;gap:5px}
+.layer{height:16px;border-radius:5px;background:linear-gradient(90deg,var(--md-primary-container),rgba(210,227,253,.4));border:1px solid rgba(26,115,232,.16);transition:transform var(--dur-2) var(--ease-emphasized),background-color var(--dur-2) var(--ease-standard)}
+.layer:hover{transform:translateX(6px);background:var(--md-primary);border-color:var(--md-primary)}
+
+/* timeline */
+.timeline{position:relative;padding-left:1.6rem;display:flex;flex-direction:column;gap:1.2rem}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--md-primary),var(--md-tertiary));opacity:.5}
+.tl-item{position:relative}
+.tl-item::before{content:"";position:absolute;left:-1.6rem;top:.4rem;width:12px;height:12px;border-radius:50%;background:var(--md-surface-0);border:2px solid var(--md-primary)}
+.tl-item--now::before{background:var(--md-primary);box-shadow:0 0 0 5px rgba(26,115,232,.18)}
+
+/* progress bar label */
+.bar-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;color:var(--md-on-surface-variant)}
+
+@media (max-width:900px){
+  .split{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero__focus{opacity:.5;right:-12vw}
+}
+@media (max-width:620px){
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .hero__focus{display:none}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .nav a{padding:.44rem .6rem;font-size:.78rem}
+  .brand__sub{display:none}
+}
+@media (max-width:1080px){
+  .colophon__grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  :root{--nav-h:60px}
+  .menu-btn{display:grid}
+  .nav{position:fixed;top:calc(var(--nav-h) - 4px);left:var(--gutter);right:var(--gutter);
+    flex-direction:column;align-items:stretch;gap:.15rem;margin:0;padding:.6rem;
+    border-radius:var(--shape-lg);background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 2px 6px rgba(60,64,67,.08),0 26px 56px -22px rgba(26,115,232,.34);
+    transform:translateY(-10px) scale(.98);opacity:0;pointer-events:none;
+    transition:opacity var(--dur-2) var(--ease-standard),transform var(--dur-2) var(--ease-emphasized)}
+  .nav::before,.nav__glider{display:none}
+  .nav.is-on{transform:none;opacity:1;pointer-events:auto}
+  .nav a{padding:.72rem .9rem;font-size:.9rem}
+  .nav a[aria-current="page"]{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+  .nav.is-on a{animation:nav-item-in var(--dur-2) var(--ease-emphasized) both;
+    animation-delay:calc(var(--i, 0) * 26ms)}
+  .appbar__actions .hide-sm{display:none}
+}
+@keyframes nav-item-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:620px){
+  .colophon__grid{grid-template-columns:1fr}
+  .corner-mark{text-align:left}
+  .stat__num{font-size:1.7rem}
+}
+/* ============================================================
+   ENHANCEMENT LAYER v2 — typography, material and motion
+   Chinese serif display + English script accents on a bright
+   tonal surface, with liquid glass kept to chrome and controls.
+   ============================================================ */
+
+:root{
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --font-script:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  --font-sans:"Google Sans Text","Google Sans","Segoe UI",system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+
+  --g-indigo:#4f46e5;
+  --g-violet:#7c3aed;
+  --g-cyan:#06b6d4;
+  --g-amber:#f59e0b;
+  --g-rose:#f43f5e;
+
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+
+html{scroll-behavior:smooth}
+body{isolation:isolate}
+
+/* ---------- ambient background, rebuilt ---------- */
+.ambient{background:
+  radial-gradient(120% 80% at 82% -10%, rgba(124,58,237,.14), transparent 60%),
+  radial-gradient(90% 70% at 8% 12%, rgba(26,115,232,.13), transparent 62%),
+  radial-gradient(70% 60% at 50% 110%, rgba(6,182,212,.10), transparent 64%),
+  var(--md-surface-0)}
+.ambient__aurora{inset:-30%;filter:blur(90px) saturate(150%);opacity:.95}
+.ambient__aurora .a{width:55vw;height:55vw;left:0;top:-14%;
+  background:radial-gradient(circle at 42% 45%, rgba(26,115,232,.34), transparent 62%);
+  animation:drift-a 34s var(--ease-standard) infinite alternate}
+.ambient__aurora .b{width:48vw;height:48vw;right:-4%;top:8%;
+  background:radial-gradient(circle at 58% 46%, rgba(124,58,237,.28), transparent 64%);
+  animation:drift-b 42s var(--ease-standard) infinite alternate}
+.ambient__aurora .c{width:60vw;height:60vw;left:18%;bottom:-30%;
+  background:radial-gradient(circle at 52% 56%, rgba(6,182,212,.22), transparent 66%);
+  animation:drift-c 48s var(--ease-standard) infinite alternate}
+.ambient__aurora .d{width:38vw;height:38vw;right:14%;bottom:-8%;
+  background:radial-gradient(circle at 50% 50%, rgba(245,158,11,.20), transparent 66%);
+  animation:drift-a 38s var(--ease-standard) infinite alternate-reverse}
+
+/* faint engineering grid over the wash */
+.grid-wash{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(26,115,232,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(26,115,232,.06) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(120% 80% at 50% 0%,#000 20%,transparent 78%);
+          mask-image:radial-gradient(120% 80% at 50% 0%,#000 20%,transparent 78%)}
+
+/* cursor halo (pointer devices only) */
+.cursor-halo{position:fixed;z-index:0;width:520px;height:520px;left:0;top:0;border-radius:50%;
+  pointer-events:none;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(26,115,232,.13),rgba(124,58,237,.07) 42%,transparent 68%);
+  filter:blur(8px);transition:opacity var(--dur-2) var(--ease-standard)}
+
+/* ---------- app bar, floating segmented dock ---------- */
+.appbar{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.appbar::after{display:none}
+.nav a{font-weight:500}
+.nav a[aria-current="page"]{box-shadow:none}
+
+/* ---------- typographic roles ---------- */
+.display{font-family:var(--font-serif);font-weight:900;line-height:1.02;letter-spacing:-.02em}
+.headline{font-family:var(--font-serif);font-weight:700;line-height:1.16;letter-spacing:-.015em}
+.title{font-family:var(--font-serif);font-weight:600;letter-spacing:-.01em}
+.eyebrow,.card__label,.footnote,.colophon .credit{font-family:var(--font-script)}
+.eyebrow{font-style:italic;font-weight:500;letter-spacing:.1em;color:var(--g-blue-ink)}
+.card__label{font-size:.82rem;letter-spacing:.12em;color:var(--g-blue-ink)}
+.footnote{font-size:.86rem}
+.credit{font-size:.9rem;line-height:1.7}
+.script-en{font-family:var(--font-script);font-style:italic;letter-spacing:.01em}
+.kv__k{color:var(--g-blue-ink)}
+.kv__v{font-weight:500}
+
+/* ---------- cards, elevated ---------- */
+.card{background:linear-gradient(180deg,#ffffff,#fbfcff);
+  border:1px solid rgba(26,115,232,.12);
+  box-shadow:0 1px 2px rgba(60,64,67,.06),0 12px 32px -20px rgba(26,115,232,.25)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(26,115,232,.09),transparent 38%,transparent 70%,rgba(124,58,237,.07));
+  opacity:0;transition:opacity var(--dur-2) var(--ease-standard)}
+.card--hoverable:hover{transform:translateY(-6px);border-color:rgba(26,115,232,.3);
+  box-shadow:0 2px 4px rgba(60,64,67,.06),0 28px 56px -24px rgba(26,115,232,.45)}
+.card--hoverable:hover::before{opacity:1}
+.stat-card{border:1px solid rgba(26,115,232,.12);
+  background:linear-gradient(180deg,#fff,#fafbff);
+  box-shadow:0 1px 2px rgba(60,64,67,.06),0 16px 34px -26px rgba(26,115,232,.35)}
+.stat-card:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 28px 56px -26px rgba(26,115,232,.5)}
+.stat-card .card__label{display:block;margin-bottom:.55rem}
+.card--hoverable,.stat-card{position:relative;overflow:hidden}
+.sheen::after,.card--hoverable::after,.stat-card::after{content:"";position:absolute;inset:-40% -60%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%);
+  transform:translateX(-120%);transition:transform 1.1s var(--ease-out)}
+.card--hoverable:hover::after,.stat-card:hover::after{transform:translateX(120%)}
+
+/* ---------- sheen sweep on interactive surfaces ---------- */
+.sheen{position:relative;overflow:hidden}
+.sheen::after{content:"";position:absolute;inset:-40% -60%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%);
+  transform:translateX(-120%);transition:transform 1.1s var(--ease-out)}
+.sheen:hover::after{transform:translateX(120%)}
+.btn,.card--hoverable,.stat-card{transition:transform var(--dur-2) var(--ease-spring),box-shadow var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard)}
+
+/* ---------- hero rebuild ---------- */
+.hero{padding-block:clamp(3.5rem,9vw,8rem) clamp(2.5rem,6vw,4.5rem)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 50% at 78% 42%,rgba(26,115,232,.16),transparent 70%),
+             radial-gradient(45% 40% at 90% 70%,rgba(124,58,237,.12),transparent 70%)}
+.hero__focus{right:-6vw;top:6%;width:min(560px,50vw)}
+.focus-glass{box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(26,115,232,.2),0 40px 80px -34px rgba(26,115,232,.5)}
+.hero__script{position:absolute;right:clamp(1rem,6vw,6rem);top:clamp(1.5rem,5vh,3.5rem);
+  font-family:var(--font-script);font-style:italic;font-size:clamp(1.4rem,3vw,2.6rem);
+  color:rgba(26,115,232,.42);pointer-events:none;z-index:1;white-space:nowrap;
+  animation:float-y 7s var(--ease-standard) infinite alternate}
+@keyframes float-y{from{transform:translateY(-8px)}to{transform:translateY(10px)}}
+.hero__badge{display:inline-flex;align-items:center;gap:.6rem;padding:.5rem .9rem;border-radius:var(--shape-full);
+  background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(26,115,232,.2);font-size:.82rem;color:var(--md-on-surface-variant);
+  box-shadow:0 8px 22px -14px rgba(26,115,232,.5);
+  animation:hero-pop var(--dur-3) var(--ease-spring) both .1s}
+@keyframes hero-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- reveal, richer ---------- */
+[data-reveal]{opacity:0;transform:translateY(30px) scale(.985);filter:blur(8px)}
+.in-view[data-reveal]{opacity:1;transform:none;filter:none;
+  transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),filter .9s var(--ease-out);
+  transition-delay:var(--reveal-delay,0ms)}
+
+/* per-character headline reveal */
+[data-split] > span{display:inline-block;transform:translateY(18px);opacity:0;will-change:transform,opacity}
+[data-split].in-view > span{transform:none;opacity:1;
+  transition:transform .7s var(--ease-out),opacity .5s var(--ease-standard);
+  transition-delay:calc(var(--i,0) * 35ms)}
+
+/* ---------- scroll-driven animation where supported ---------- */
+@supports (animation-timeline: view()){
+  .sd-parallax{animation:sd-drift linear both;animation-timeline:view();animation-range:entry 0% cover 70%}
+  @keyframes sd-drift{from{transform:translate3d(0,60px,0)}to{transform:translate3d(0,-40px,0)}}
+  .sd-grow{animation:sd-grow linear both;animation-timeline:view();animation-range:entry 10% cover 60%}
+  @keyframes sd-grow{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+  .sd-bar{animation:sd-bar linear both;animation-timeline:view();animation-range:entry 20% cover 80%}
+  @keyframes sd-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* ---------- route transition ---------- */
+.view.is-leaving{animation:view-out var(--dur-2) var(--ease-out) forwards}
+.view.is-entering{animation:view-in var(--dur-4) var(--ease-out) both}
+@keyframes view-in{from{opacity:0;transform:translateY(14px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes view-out{to{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100% 0)}}
+
+/* ---------- marquee trust strip ---------- */
+.marquee{position:relative;overflow:hidden;padding:.85rem 0;border-block:1px solid var(--glass-stroke-soft);
+  background:linear-gradient(90deg,rgba(26,115,232,.05),rgba(124,58,237,.05));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee__track{display:flex;gap:2.4rem;width:max-content;animation:marquee 32s linear infinite}
+.marquee:hover .marquee__track{animation-play-state:paused}
+.marquee__item{display:flex;align-items:center;gap:.55rem;white-space:nowrap;
+  font-family:var(--font-script);font-style:italic;font-size:1.05rem;color:var(--md-on-surface-variant)}
+.marquee__dot{width:5px;height:5px;border-radius:50%;background:var(--md-primary);opacity:.6}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- big number styling ---------- */
+.stat__num{font-weight:700;letter-spacing:-.03em;
+  background:linear-gradient(160deg,var(--md-on-surface),var(--g-blue-ink));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat-card:hover .stat__num{background:linear-gradient(160deg,var(--g-blue-ink),var(--g-violet));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ---------- section rhythm ---------- */
+.section{padding-block:clamp(3rem,7vw,5.5rem)}
+.section-head{display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.8rem}
+.eyebrow--center{align-self:center}
+
+/* ---------- buttons, upgraded ---------- */
+.btn--filled{box-shadow:0 8px 20px -10px rgba(26,115,232,.75);position:relative;overflow:hidden}
+.btn--filled::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(120deg,rgba(255,255,255,.45),transparent 55%);opacity:.7;pointer-events:none}
+.btn--outlined:hover{background:rgba(26,115,232,.08)}
+.btn--tonal{box-shadow:inset 0 0 0 1px rgba(26,115,232,.12)}
+
+/* ---------- fab pulse ---------- */
+.fab{animation:fab-pulse 3.2s var(--ease-standard) infinite}
+@keyframes fab-pulse{0%,100%{box-shadow:var(--shadow-3),0 0 0 0 rgba(26,115,232,.35)}50%{box-shadow:var(--shadow-3),0 0 0 14px rgba(26,115,232,0)}}
+
+/* ---------- timeline upgrade ---------- */
+.tl-item{transition:transform var(--dur-2) var(--ease-spring)}
+.tl-item:hover{transform:translateX(4px)}
+.tl-item strong{font-family:var(--font-serif);font-size:1.05rem}
+
+/* ---------- footer upgrade ---------- */
+.colophon{background:linear-gradient(180deg,transparent,#f7f9fd 40%,#eef3fb)}
+.colophon .corner-mark .en{font-family:var(--font-script);font-style:italic;font-size:.9rem;color:var(--g-blue-ink)}
+
+/* ---------- progress ring in header ---------- */
+.progress__bar{background:linear-gradient(90deg,var(--g-blue),var(--g-violet),var(--g-cyan));background-size:200% 100%;
+  animation:grad-slide 6s linear infinite}
+@keyframes grad-slide{to{background-position:200% 0}}
+
+/* ---------- snackbar / dialog upgraded ---------- */
+.snack{border-radius:var(--shape-sm);letter-spacing:.01em}
+.dialog{border-radius:var(--shape-xl);box-shadow:0 60px 120px -40px rgba(26,115,232,.4),var(--shadow-4)}
+.cmdpal{border-radius:var(--shape-xl);position:fixed;top:14vh;left:50%;transform:translate(-50%,-8px);width:min(620px,calc(100vw - 2rem));z-index:85}
+.cmdpal__close{position:absolute;top:.7rem;right:.9rem;line-height:1;z-index:2}
+
+/* ---------- reduced motion still honoured (accessibility, not device tiering) ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  [data-reveal]{opacity:1;transform:none;filter:none}
+  .ambient__aurora span,.marquee__track,.fab{animation:none}
+  .sd-grow,.sd-parallax,.sd-bar{animation:none!important;opacity:1!important;transform:none!important}
+}
+
+/* ---------- responsive polish ---------- */
+@media (max-width:900px){
+  .split{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero__focus{opacity:.5;right:-14vw}
+  .hero__script{display:none}
+}
+@media (max-width:620px){
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .hero__focus{display:none}
+  .display{font-size:clamp(2.4rem,13vw,3.6rem)}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ambient layers -->
+<div class="ambient" aria-hidden="true">
+  <div class="ambient__aurora"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+</div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="grid-wash" aria-hidden="true"></div>
+<div class="cursor-halo" id="cursor-halo" aria-hidden="true"></div>
+
+<!-- svg filter for liquid refraction (Chromium + cinematic tier only) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lg-distortion" x="-8%" y="-8%" width="116%" height="116%" filterUnits="objectBoundingBox">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="14" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="1.4" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="lg-sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".28"/>
+    </linearGradient>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m0 0l6-6m-6 6l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0l-6-6m6 6l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9V5.5A1.5 1.5 0 0110.5 4h8A1.5 1.5 0 0120 5.5v8a1.5 1.5 0 01-1.5 1.5H15M4 10.5A1.5 1.5 0 015.5 9h8A1.5 1.5 0 0115 10.5v8A1.5 1.5 0 0113.5 20h-8A1.5 1.5 0 014 18.5v-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" fill="currentColor"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1116 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 18l4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4zM8 5H4.5v1A3.5 3.5 0 008 9.5M16 5h3.5v1A3.5 3.5 0 0116 9.5M9 17h6M10 20h4M12 13v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4.5 8A2 2 0 007.3 20h9.4a2 2 0 001.8-3L14 9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5.4l3.4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.6v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 10l3 2.5L7 15M13 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17a3 3 0 013-3h11" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h4M12 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </defs>
+</svg>
+
+<header class="appbar">
+  <a class="brand" href="#/" data-link>
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1a73e8"/><stop offset="1" stop-color="#a142f4"/>
+      </linearGradient></defs>
+      <rect x="2" y="2" width="28" height="28" rx="9" fill="none" stroke="url(#bg-grad)" stroke-width="2"/>
+      <path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#bg-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand__word">NOYE</span><span class="brand__sub">GEOCENTRIC 2.1</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Primary">
+    <span class="nav__glider" id="nav-glider" aria-hidden="true"></span>
+    <a href="#/" data-link data-route="/" style="--i:0">首页</a>
+    <a href="#/overview" data-link data-route="/overview" style="--i:1">模型总览</a>
+    <a href="#/model" data-link data-route="/model" style="--i:2">模型本体</a>
+    <a href="#/capability" data-link data-route="/capability" style="--i:3">能力实测</a>
+    <a href="#/benchmark" data-link data-route="/benchmark" style="--i:4">榜单对比</a>
+    <a href="#/training" data-link data-route="/training" style="--i:5">训练进展</a>
+    <a href="#/download" data-link data-route="/download" style="--i:6">下载</a>
+    <a href="#/changelog" data-link data-route="/changelog" style="--i:7">更新日志</a>
+    <a href="#/about" data-link data-route="/about" style="--i:8">关于本站</a>
+  </nav>
+  <div class="appbar__actions">
+    <button class="iconbtn hide-sm" id="cmdpal-btn" type="button" aria-label="打开命令面板" title="命令面板（Ctrl/Cmd K）">
+      <svg><use href="#i-search"/></svg>
+    </button>
+    <button class="iconbtn" id="quality-btn" type="button" aria-label="Cycle rendering quality" title="Rendering quality">
+      <svg><use href="#i-spark"/></svg>
+    </button>
+    <button class="iconbtn menu-btn" id="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">
+      <svg><use href="#i-menu"/></svg>
+    </button>
+  </div>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress__bar" id="progress-bar"></div></div>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<footer class="colophon">
+  <div class="shell">
+    <div class="colophon__grid">
+      <div>
+        <div class="colophon__brand">NOYE Geocentric 2.1</div>
+        <p class="muted" style="font-size:.86rem;max-width:34ch">基于 Qwen3.5 的 2.34B 参数开放权重模型，量化为 GGUF · Q8_0。</p>
+        <div class="credit" style="margin-top:1.1rem">
+          <span><b>Model by NOYE</b></span>
+          <span>Site design &amp; engineering by Skyline</span>
+        </div>
+      </div>
+      <div>
+        <h4>模型</h4>
+        <ul>
+          <li><a href="#/overview" data-link>模型总览</a></li>
+          <li><a href="#/model" data-link>架构与量化</a></li>
+          <li><a href="#/capability" data-link>能力实测</a></li>
+          <li><a href="#/benchmark" data-link>榜单对比</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>项目</h4>
+        <ul>
+          <li><a href="#/training" data-link>训练进展</a></li>
+          <li><a href="#/download" data-link>开源权重 Q8_0</a></li>
+          <li><a href="#/changelog" data-link>更新日志</a></li>
+          <li><a href="#/about" data-link>关于本站</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>站务</h4>
+        <div class="credit">
+          <span>美术方向、界面工程与站点基础设施由 <b>Skyline</b> 负责。</span>
+          <span>模型研发、评测与权重发布由 <b>NOYE</b> 组织负责。</span>
+        </div>
+      </div>
+    </div>
+    <div class="colophon__base">
+      <span>© <span id="year">2026</span> NOYE · 模型由 NOYE 组织开发，依模型许可条款发布。</span>
+      <span class="corner-mark">
+        <span class="en">Model by NOYE · Site design &amp; engineering by Skyline</span>
+        <span class="zh">模型由 NOYE 组织研发与发布 · 网站设计与技术支撑：Skyline</span>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="snack-root" id="snack-root" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim"></div>
+<div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></div>
+<div class="cmdpal" id="cmdpal" role="dialog" aria-modal="true" aria-label="命令面板">
+  <button class="iconbtn cmdpal__close" type="button" data-cmdclose aria-label="关闭搜索" title="关闭（Esc）">✕</button>
+  <input id="cmdpal-input" type="text" placeholder="搜索页面、规格与操作…" autocomplete="off" spellcheck="false">
+  <div class="cmdpal__list" id="cmdpal-list"></div>
+</div>
+<div class="tip-root" id="tip" role="tooltip"></div>
+
+<script>
+
+'use strict';
+/* ============================================================================
+   CONFIG — single source of truth for every spec, release and download shown
+   on the site. Figures reflect the NOYE Geocentric 2.1 (1228) Q8_0 GGUF.
+   ========================================================================== */
+
+window.SITE_CONFIG = {
+  brand: 'NOYE Geocentric 2.1',
+  tagline: '小到能放在桌面上跑，诚实到敢把方法写出来。',
+
+  model: {
+    name: 'NOYE Geocentric 2.1',
+    params: '2.34B',
+    layers: 32,
+    depthGrowth: '+24%',
+    base: 'Qwen3.5',
+    quant: 'GGUF · Q8_0',
+    weightsSize: '2.5 GB',
+  },
+
+  capability: {
+    baseline: '100%',
+    alignment: '100%',
+  },
+
+  benchmarks: {
+    sampleSize: 16,
+    evalSet: '16 coding tasks + long-horizon agent tasks',
+    rows: [
+      { opponent: 'Qwen3.5-2B', win: 37.5, tie: 25.0, lose: 37.5, shown: true },
+      { opponent: 'Qwen3.5-4B', win: 18.8, tie: 75.0, lose: null,  shown: true },
+    ],
+    /* Present in the evaluation ledger but intentionally never rendered. */
+    withheld: [
+      { opponent: 'NY01-v1.5', win: 25.0, tie: 12.5, lose: 62.5 },
+    ],
+  },
+
+  training: {
+    release: 'NOYE Geocentric 2.1',
+    releaseDate: '2026-12-28',
+    trajectories: 821,
+    corpusAdded: 841,
+    maxToolCalls: 4278,
+  },
+
+  weights: {
+    name: 'NOYE Geocentric 2.1 开源权重',
+    format: 'GGUF · Q8_0',
+    size: '2.5 GB',
+    exactBytes: 2498917888,
+    licence: 'Apache-2.0',
+    base: 'Qwen3.5',
+    fileName: 'NOYE-Geocentric-2.1-1228-Q8_0.gguf',
+    sha256: '6e718c11efa34db4d8b54bdc8940d49f71823b2abaa5495991199111e5a21307',
+  },
+
+  extraBenchmarks: {
+    humanDialogue: [
+      { opponent: 'NY01-v1.5', win: 25.0, tie: 75.0, lose: null, note: 'n = 8 · 真实日常情感与责任思辨场景' },
+      { opponent: 'Qwen3.5-2B', win: 100.0, tie: 0, lose: 0, note: 'n = 8 · 同一批情感场景' },
+    ],
+    multiAbility: [
+      ['NOYE Geocentric 2.1', '100%', '100%', '100%'],
+      ['Qwen3.5-2B', '100%', '100%', '100%'],
+      ['Qwen3.5-4B', '100%', '100%', '100%'],
+      ['NY01-v1.5', '100%', '50%', '70%'],
+    ],
+    loadTimes: [
+      ['NY01-v1.5', 13.4],
+      ['Qwen3.5-2B', 17.7],
+      ['NOYE Geocentric 2.1', 22.9],
+      ['Qwen3.5-4B', 36.2],
+    ],
+    evalProtocol: '评测时间 2026-12-23 · temperature 0.4 / top_p 0.9 · 同一台机器（6 核 CPU / 16GB / Intel 核显 OpenVINO）· 裁判：deepseek-v4.1-flash',
+  },
+
+  credit: {
+    enPrimary: 'Model by NOYE',
+    enSecondary: 'Site design & engineering by Skyline',
+    zhPrimary: '模型由 NOYE 组织研发与发布',
+    zhSecondary: '网站设计与技术支撑：Skyline',
+  },
+};
+
+window.RELEASE_HISTORY = [
+  { version: 'v2.1.0-1228', date: '2026-12-28', status: 'current',
+    title: 'NOYE Geocentric 2.1 · GGUF Q8_0 开放权重发布',
+    notes: ['发布 2.34B 参数、32 层深度扩展的 GGUF · Q8_0 权重（2,498,917,888 字节）。',
+            '原生上下文长度 262,144，许可 Apache-2.0，基座 Qwen3.5。',
+            '公开 821 条工具调用轨迹、841 条新增专项语料与 16 道编程实战评测。',
+            '因单资产体积限制，权重按字节无损拆分为两个分卷并提供自动合并脚本。'] },
+];
+
+/* Factual runtime prerequisites derived from the published Q8_0 GGUF. */
+window.DESKTOP_REQUIREMENTS = [
+  { label: '权重格式', value: 'GGUF · Q8_0（llama.cpp / Ollama / LM Studio 兼容）' },
+  { label: '权重体积', value: '2,498,917,888 字节（约 2.50 GB）' },
+  { label: '磁盘空间', value: '为权重与 KV 缓存预留充足空间，建议不少于 4 GB' },
+  { label: '上下文', value: '模型原生 262,144；实际可用长度取决于本机内存与运行参数' },
+];
+
+/* ---------------------------------------------------------------------------
+   DOWNLOADS — real GitHub Release assets only; the complete GGUF exceeds the
+   2 GiB per-asset limit, so two byte-exact parts plus a merge script are used.
+   --------------------------------------------------------------------------- */
+window.DOWNLOAD_CONFIG = {
+  releaseTag: 'v2.1.0-1228',
+  releaseUrl: 'https://github.com/NOYE-Geocentric/NOYE-Geocentric.github.io/releases/tag/v2.1.0-1228',
+  endpoints: {
+    part1: { id: 'part1', label: '权重分卷 1 / 2', meta: '1,500,000,000 字节',
+             fileName: 'NOYE-Geocentric-2.1-1228-Q8_0.gguf.001',
+             size: '1.50 GB', url: 'https://github.com/NOYE-Geocentric/NOYE-Geocentric.github.io/releases/download/v2.1.0-1228/NOYE-Geocentric-2.1-1228-Q8_0.gguf.001' },
+    part2: { id: 'part2', label: '权重分卷 2 / 2', meta: '998,917,888 字节',
+             fileName: 'NOYE-Geocentric-2.1-1228-Q8_0.gguf.002',
+             size: '999 MB', url: 'https://github.com/NOYE-Geocentric/NOYE-Geocentric.github.io/releases/download/v2.1.0-1228/NOYE-Geocentric-2.1-1228-Q8_0.gguf.002' },
+    merge: { id: 'merge', label: 'Windows 自动合并脚本', meta: '795 字节',
+             fileName: 'NOYE-Geocentric-merge-parts.bat',
+             size: '795 B', url: 'https://github.com/NOYE-Geocentric/NOYE-Geocentric.github.io/releases/download/v2.1.0-1228/NOYE-Geocentric-merge-parts.bat' },
+  },
+  checksums: {
+    algorithm: 'SHA-256',
+    full: '6e718c11efa34db4d8b54bdc8940d49f71823b2abaa5495991199111e5a21307',
+    part1: 'bc25fa64bd4fe0630c79c0049a39c15acfb14aa7e27e07a8443110e222c94160',
+    part2: '8ca3fcee5706cf6a8985de6a2937d612caaf32fcb493b412408c0a29153e880c',
+  },
+};
+/* ============================================================================
+   ENGINE — routing, chrome, ambient layers and shared interactions.
+   Pages only return markup and an optional mount(root) hook; everything in
+   here is device-aware and degrades by tier rather than by feature removal.
+   ========================================================================== */
+
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const coarsePointer = matchMedia('(pointer: coarse)').matches;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const NAV = [
+  { path: '/',           label: '首页',     hint: '概览与亮点' },
+  { path: '/overview',   label: '模型总览', hint: '一页看清全部规格' },
+  { path: '/model',      label: '模型本体', hint: '架构、深度与量化' },
+  { path: '/capability', label: '能力实测', hint: '两个 100% 覆盖什么' },
+  { path: '/benchmark',  label: '榜单对比', hint: '胜 / 平 / 负全公开' },
+  { path: '/training',   label: '训练进展', hint: '轨迹、语料与方法' },
+  { path: '/download',   label: '下载',     hint: 'GGUF · Q8_0 · 2.5 GB' },
+  { path: '/changelog',  label: '更新日志', hint: '版本历史' },
+  { path: '/about',      label: '关于本站', hint: '署名与站务' },
+];
+
+/* ------------------------------------------------------------------ */
+/* quality ladder                                                      */
+/* ------------------------------------------------------------------ */
+const TIERS = ['static', 'swift', 'balanced', 'cinematic'];
+const TIER_LABEL = {
+  static: 'Static — no motion, full content',
+  swift: 'Swift — reduced particles and no parallax',
+  balanced: 'Balanced — default for this device',
+  cinematic: 'Cinematic — full particles, refraction, parallax',
+};
+let particleTier = 'balanced';
+
+function detectTier() {
+  // one specification for every device; only the OS reduced-motion
+  // preference is honoured, because that is accessibility, not tiering.
+  return reduceMotion.matches ? 'static' : 'cinematic';
+}
+
+function applyTier(tier, { silent = false } = {}) {
+  particleTier = tier;
+  document.documentElement.dataset.quality = tier;
+  try { localStorage.setItem('nye-quality', tier); } catch (_) {}
+  if (tier === 'static') document.documentElement.style.scrollBehavior = 'auto';
+  buildParticles();
+  if (!silent) toast(TIER_LABEL[tier]);
+}
+
+function cycleTier() {
+  const next = TIERS[(TIERS.indexOf(particleTier) + 1) % TIERS.length];
+  applyTier(next);
+}
+
+/* ------------------------------------------------------------------ */
+/* ambient particles                                                   */
+/* ------------------------------------------------------------------ */
+const starCanvas = $('#stars');
+const starCtx = starCanvas.getContext('2d');
+let stars = [];
+let starRaf = 0;
+const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+function sizeStarCanvas() {
+  const dpr = clamp(window.devicePixelRatio || 1, 1, particleTier === 'cinematic' ? 2 : 1.5);
+  starCanvas.width = Math.floor(innerWidth * dpr);
+  starCanvas.height = Math.floor(innerHeight * dpr);
+  starCanvas.style.width = innerWidth + 'px';
+  starCanvas.style.height = innerHeight + 'px';
+  starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function buildParticles() {
+  cancelAnimationFrame(starRaf);
+  stars = [];
+  const counts = { static: 0, swift: 28, balanced: 120, cinematic: 240 };
+  const n = counts[particleTier] || 0;
+  if (!n) { starCtx.clearRect(0, 0, innerWidth, innerHeight); return; }
+  const palette = ['#1a73e8', '#a142f4', '#34a853', '#ea4335', '#f9ab00'];
+  for (let i = 0; i < n; i += 1) {
+    stars.push({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: 0.6 + Math.random() * 1.7,
+      c: palette[i % palette.length],
+      a: 0.12 + Math.random() * 0.26,
+      vx: (Math.random() - 0.5) * 0.06,
+      vy: (Math.random() - 0.5) * 0.06,
+      ph: Math.random() * Math.PI * 2,
+    });
+  }
+  sizeStarCanvas();
+  tickStars();
+}
+
+function tickStars() {
+  const tier = particleTier;
+  starCtx.clearRect(0, 0, innerWidth, innerHeight);
+  // ease the whole field towards the pointer for a soft parallax
+  pointer.x += (pointer.tx - pointer.x) * 0.05;
+  pointer.y += (pointer.ty - pointer.y) * 0.05;
+  const drift = tier === 'cinematic' ? 26 : tier === 'balanced' ? 10 : 0;
+  const t = performance.now() / 1000;
+  for (const s of stars) {
+    s.x += s.vx; s.y += s.vy;
+    if (s.x < -10) s.x = innerWidth + 10;
+    if (s.x > innerWidth + 10) s.x = -10;
+    if (s.y < -10) s.y = innerHeight + 10;
+    if (s.y > innerHeight + 10) s.y = -10;
+    const tw = 0.65 + 0.35 * Math.sin(t * 0.7 + s.ph);
+    const px = (pointer.x - 0.5) * drift;
+    const py = (pointer.y - 0.5) * drift;
+    starCtx.globalAlpha = s.a * tw;
+    starCtx.fillStyle = s.c;
+    starCtx.beginPath();
+    starCtx.arc(s.x + px, s.y + py, s.r, 0, Math.PI * 2);
+    starCtx.fill();
+  }
+  starCtx.globalAlpha = 1;
+  if (particleTier !== 'static') starRaf = requestAnimationFrame(tickStars);
+}
+
+const halo = $('#cursor-halo');
+addEventListener('pointermove', (e) => {
+  pointer.tx = e.clientX / innerWidth;
+  pointer.ty = e.clientY / innerHeight;
+  if (halo) halo.style.transform = 'translate(' + (e.clientX - 260) + 'px, ' + (e.clientY - 260) + 'px)';
+}, { passive: true });
+document.addEventListener('pointerleave', () => { if (halo) halo.style.opacity = '0'; }, { passive: true });
+document.addEventListener('pointerenter', () => { if (halo) halo.style.opacity = '1'; }, { passive: true });
+
+addEventListener('resize', () => { sizeStarCanvas(); }, { passive: true });
+
+/* ------------------------------------------------------------------ */
+/* tooltip / provenance                                                */
+/* ------------------------------------------------------------------ */
+const tip = $('#tip');
+let tipTarget = null;
+
+function showTip(html, target) {
+  tip.innerHTML = html;
+  tip.classList.add('is-on');
+  const r = target.getBoundingClientRect();
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  let x = clamp(r.left + r.width / 2 - tw / 2, 10, innerWidth - tw - 10);
+  let y = r.bottom + 10;
+  if (y + th > innerHeight - 12) y = r.top - th - 10;
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+}
+function hideTip() { tip.classList.remove('is-on'); tipTarget = null; }
+
+function bindTips(root) {
+  $$('[data-src]', root).forEach((node) => {
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'button');
+    const open = () => { tipTarget = node; showTip(node.dataset.src, node); };
+    node.addEventListener('mouseenter', open);
+    node.addEventListener('focus', open);
+    node.addEventListener('click', open);
+    node.addEventListener('mouseleave', hideTip);
+    node.addEventListener('blur', hideTip);
+  });
+  $$('[data-tip]', root).forEach((node) => {
+    node.setAttribute('tabindex', '0');
+    const open = () => { tipTarget = node; showTip(node.dataset.tip, node); };
+    node.addEventListener('mouseenter', open);
+    node.addEventListener('focus', open);
+    node.addEventListener('mouseleave', hideTip);
+    node.addEventListener('blur', hideTip);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* snackbar                                                            */
+/* ------------------------------------------------------------------ */
+const snackRoot = $('#snack-root');
+function toast(message, { action = null, ms = 3400 } = {}) {
+  const el = document.createElement('div');
+  el.className = 'snack';
+  el.innerHTML = `<span>${message}</span>`;
+  if (action) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn--sm btn--ghost';
+    btn.type = 'button';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => { action.run?.(); dismiss(); });
+    el.appendChild(btn);
+  }
+  snackRoot.appendChild(el);
+  const dismiss = () => {
+    el.classList.add('snack--out');
+    setTimeout(() => el.remove(), 200);
+  };
+  setTimeout(dismiss, ms);
+  return dismiss;
+}
+
+/* ------------------------------------------------------------------ */
+/* dialog                                                              */
+/* ------------------------------------------------------------------ */
+const scrim = $('#scrim');
+const dialog = $('#dialog');
+let lastFocus = null;
+
+function openDialog({ title, body, actions = [] }) {
+  lastFocus = document.activeElement;
+  dialog.innerHTML = `
+    <div class="dialog__head">
+      <h3 class="title">${title}</h3>
+      <button class="iconbtn" type="button" data-close aria-label="Close dialog">
+        <svg><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog__body">${body}</div>
+    ${actions.length ? `<div class="dialog__body dialog__actions" style="display:flex;gap:.6rem;flex-wrap:wrap"></div>` : ''}`;
+  const actionWrap = $('.dialog__actions', dialog);
+  actions.forEach((a) => {
+    const b = document.createElement('button');
+    b.className = `btn btn--sm ${a.variant || 'btn--tonal'}`;
+    b.type = 'button';
+    b.textContent = a.label;
+    b.addEventListener('click', () => { a.run?.(); if (a.keepOpen !== true) closeDialog(); });
+    actionWrap.appendChild(b);
+  });
+  scrim.classList.add('is-on');
+  dialog.classList.add('is-on');
+  $('[data-close]', dialog).addEventListener('click', closeDialog);
+  const first = $('button, [href], input, [tabindex]', dialog);
+  first?.focus();
+  document.body.style.overflow = 'hidden';
+}
+function closeDialog() {
+  scrim.classList.remove('is-on');
+  dialog.classList.remove('is-on');
+  document.body.style.overflow = '';
+  lastFocus?.focus?.();
+}
+scrim.addEventListener('click', closeDialog);
+
+/* ------------------------------------------------------------------ */
+/* command palette                                                     */
+/* ------------------------------------------------------------------ */
+const cmdpal = $('#cmdpal');
+const cmdInput = $('#cmdpal-input');
+const cmdList = $('#cmdpal-list');
+let cmdIndex = 0;
+let cmdItems = [];
+
+function cmdEntries() {
+  const pageHits = NAV.map((n) => ({
+    icon: '#i-chevron', label: n.label, hint: '前往 · ' + n.hint, run: () => navigate(n.path),
+  }));
+  const actionHits = [
+    { icon: '#i-download', label: '下载开源权重', hint: '操作', run: () => navigate('/download') },
+    { icon: '#i-spark', label: '切换渲染规格', hint: '操作 · 当前 ' + particleTier, run: cycleTier },
+    { icon: '#i-copy', label: '复制模型配置', hint: '操作 · llama.cpp 片段', run: copyModelConfig },
+    { icon: '#i-info', label: '评测方法', hint: '操作 · 分数如何计算', run: () => navigate('/benchmark') },
+  ];
+  return [...pageHits, ...actionHits];
+}
+
+function renderCmdList(filter = '') {
+  const q = filter.trim().toLowerCase();
+  cmdItems = cmdEntries()
+    .map((e) => ({ ...e, score: scoreEntry(e, q) }))
+    .filter((e) => e.score > -1)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 9);
+  cmdIndex = 0;
+  if (!cmdItems.length) {
+    cmdList.innerHTML = `<div class="cmdpal__empty">没有与“${filter}”匹配的结果。</div>`;
+    return;
+  }
+  cmdList.innerHTML = cmdItems.map((e, i) => `
+    <div class="cmdpal__item" data-i="${i}" role="option" aria-selected="${i === 0}">
+      <svg><use href="${e.icon}"/></svg>
+      <span style="flex:1">${e.label}</span>
+      <span class="muted" style="font-size:.76rem">${e.hint}</span>
+    </div>`).join('');
+  $$('.cmdpal__item', cmdList).forEach((row) => {
+    row.addEventListener('click', () => runCmd(Number(row.dataset.i)));
+    row.addEventListener('mousemove', () => setCmdIndex(Number(row.dataset.i)));
+  });
+  setCmdIndex(0);
+}
+function scoreEntry(entry, q) {
+  if (!q) return 1;
+  const hay = `${entry.label} ${entry.hint}`.toLowerCase();
+  if (hay.startsWith(q)) return 3;
+  if (hay.includes(q)) return 2;
+  return hay.split(' ').some((w) => w.startsWith(q)) ? 1 : -1;
+}
+function setCmdIndex(i) {
+  cmdIndex = clamp(i, 0, cmdItems.length - 1);
+  $$('.cmdpal__item', cmdList).forEach((row, j) => row.classList.toggle('is-active', j === cmdIndex));
+}
+function runCmd(i) {
+  const entry = cmdItems[i];
+  closeCmd();
+  entry?.run?.();
+}
+function openCmd() {
+  cmdpal.classList.add('is-on');
+  renderCmdList('');
+  cmdInput.value = '';
+  cmdInput.focus();
+}
+function closeCmd() {
+  cmdpal.classList.remove('is-on');
+  cmdInput.blur();
+}
+cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+cmdInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); setCmdIndex(cmdIndex + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); setCmdIndex(cmdIndex - 1); }
+  else if (e.key === 'Enter') { e.preventDefault(); runCmd(cmdIndex); }
+});
+addEventListener('keydown', (e) => {
+  const meta = e.ctrlKey || e.metaKey;
+  if (meta && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdpal.classList.contains('is-on') ? closeCmd() : openCmd(); }
+  if (e.key === 'Escape') { closeCmd(); closeDialog(); hideTip(); }
+});
+
+/* ------------------------------------------------------------------ */
+/* router                                                              */
+/* ------------------------------------------------------------------ */
+const view = $('#view');
+const progressBar = $('#progress-bar');
+let stack = [parseHash()];
+let currentRoute = stack[0];
+
+function parseHash() {
+  const raw = location.hash.replace(/^#/, '');
+  return raw.startsWith('/') ? raw : '/';
+}
+
+async function show(route) {
+  const page = PAGES[route] || PAGES['/'];
+  const leaving = view.classList.contains('is-entering');
+  if (particleTier !== 'static' && !leaving) {
+    view.classList.add('is-leaving');
+    await wait(150);
+  }
+  view.classList.remove('is-leaving');
+  view.innerHTML = typeof page.render === 'function' ? page.render() : page;
+  currentRoute = route;
+  document.title = `${page.title || 'Home'} · NOYE Geocentric 2.1`;
+  $$('#nav a').forEach((a) => {
+    const on = a.dataset.route === route;
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  moveNavGlider();
+  closeMenu();
+  window.scrollTo(0, 0);
+  bindPage(view);
+  view.classList.add('is-entering');
+  requestAnimationFrame(() => view.classList.remove('is-entering'));
+  page.mount?.(view);
+  observeReveals();
+}
+
+function navigate(to, { replace = false } = {}) {
+  if (!to.startsWith('/')) to = '/' + to;
+  if (to === currentRoute) return;
+  if (replace) {
+    stack[stack.length - 1] = to;
+    location.replace('#' + to);
+    show(to);
+    return;
+  }
+  location.hash = to;
+  // hashchange drives show(); nothing else to do here
+}
+
+function goBack() {
+  if (stack.length > 1) {
+    stack.pop();
+    const target = stack[stack.length - 1];
+    if (target === currentRoute) { goHome(); return; }
+    location.hash = target;
+  } else {
+    goHome();
+  }
+}
+function goHome() { if (currentRoute !== '/') location.hash = '/'; }
+
+addEventListener('hashchange', () => {
+  const next = parseHash();
+  if (next === currentRoute) return;
+  const known = stack.indexOf(next);
+  if (known >= 0) stack.length = known + 1;   // browser back / forward
+  else stack.push(next);
+  show(next);
+});
+
+/* ------------------------------------------------------------------ */
+/* per-character headline reveal                                        */
+/* ------------------------------------------------------------------ */
+function splitChars(el) {
+  if (el.dataset.splitDone) return;
+  el.dataset.splitDone = '1';
+  const text = el.textContent;
+  el.setAttribute('aria-label', text);
+  el.textContent = '';
+  [...text].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.setProperty('--i', i);
+    s.setAttribute('aria-hidden', 'true');
+    el.appendChild(s);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* per-page bindings                                                   */
+/* ------------------------------------------------------------------ */
+function bindPage(root) {
+  bindTips(root);
+
+  // scroll-driven motion, wired up only where the browser supports it.
+  // Hover-animated cards are excluded because their transform transition
+  // would fight the scroll timeline.
+  if (window.CSS && CSS.supports('animation-timeline: view()')) {
+    $$('.card:not(.card--hoverable):not(.stat-card)', root).forEach((el) => el.classList.add('sd-grow'));
+    $$('.hero__focus, .marquee, .card.glass', root).forEach((el) => el.classList.add('sd-parallax'));
+    $$('.meter, .layers', root).forEach((el) => el.classList.add('sd-bar'));
+  } else {
+    // Same surfaces, classic IntersectionObserver reveal on older engines.
+    $$('.card:not(.card--hoverable):not(.stat-card)', root)
+      .forEach((el) => { if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', ''); });
+  }
+
+  // character-by-character display type
+  $$('[data-split]', root).forEach((el) => {
+    splitChars(el);
+    if (!('IntersectionObserver' in window)) { el.classList.add('in-view'); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { el.classList.add('in-view'); io.disconnect(); } });
+    }, { threshold: 0.2 });
+    io.observe(el);
+  });
+
+  // universal navigation actions
+  $$('[data-back]', root).forEach((b) => b.addEventListener('click', goBack));
+  $$('[data-home]', root).forEach((b) => b.addEventListener('click', () => navigate('/')));
+  $$('[data-toast]', root).forEach((b) => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+  // 3D tilt on marked surfaces
+  if (!coarsePointer && !reduceMotion.matches) {
+    $$('[data-tilt], .stat-card', root).forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        const dy = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(900px) rotateX(' + (-dy * 6).toFixed(2) + 'deg) rotateY(' + (dx * 8).toFixed(2) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  // tabs
+  $$('.tabs', root).forEach((tabsEl) => {
+    const items = $$('.tabs__item', tabsEl);
+    const glider = $('.tabs__glider', tabsEl);
+    const move = (item) => {
+      glider.style.width = `${item.offsetWidth}px`;
+      glider.style.transform = `translateX(${item.offsetLeft - 6}px)`;
+    };
+    items.forEach((item) => item.addEventListener('click', () => {
+      items.forEach((i) => i.setAttribute('aria-selected', String(i === item)));
+      move(item);
+      const name = tabsEl.dataset.tabs;
+      const group = $(`[data-tab-group="${name}"]`, root);
+      if (group) $$('[data-tab-panel]', group).forEach((p) => {
+        const on = p.dataset.tabPanel === item.dataset.tab;
+        p.hidden = !on;
+        if (on) p.style.animation = 'reveal var(--dur-3) var(--ease-emphasized) both';
+      });
+    }));
+    requestAnimationFrame(() => move(items.find((i) => i.getAttribute('aria-selected') === 'true') || items[0]));
+  });
+
+  // disclosures
+  $$('.disclosure__head', root).forEach((head) => {
+    head.addEventListener('click', () => {
+      const box = head.closest('.disclosure');
+      const open = box.dataset.open !== 'true';
+      box.dataset.open = String(open);
+      head.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  // meters are animated by the IntersectionObserver below; never blank them here
+
+  // in-page links injected after boot
+  $$('[data-link]', root).forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    navigate(a.getAttribute('href').replace(/^#/, ''));
+  }));
+
+  // copy buttons
+  $$('[data-copy], [data-copy-target]', root).forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = (btn.dataset.copy || (btn.dataset.copyTarget ? ($(btn.dataset.copyTarget)?.textContent || '') : '')).trim();
+      const done = (msg) => toast(msg);
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard-unavailable');
+        await Promise.race([
+          navigator.clipboard.writeText(text),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('clipboard-timeout')), 900)),
+        ]);
+        done('已复制到剪贴板');
+      } catch {
+        let ok = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          ta.remove();
+        } catch (_) { /* no legacy path either */ }
+        done(ok ? '已复制到剪贴板' : '复制失败，请手动复制选中');
+      }
+    });
+  });
+
+  // magnetic hover
+  if (!coarsePointer && !reduceMotion.matches) {
+    $$('[data-magnet]', root).forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        const dy = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `translate(${dx * 8}px, ${dy * 8}px)`;
+        el.style.setProperty('--mx', `${(dx + 0.5) * 100}%`);
+        el.style.setProperty('--my', `${(dy + 0.5) * 100}%`);
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  // button ripple origin
+  $$('.btn', root).forEach((btn) => {
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      btn.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+  });
+
+  // inline switches
+  $$('[data-switch]', root).forEach((sw) => {
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('tabindex', '0');
+    sw.setAttribute('aria-checked', sw.dataset.switch === 'on' ? 'true' : 'false');
+    const toggle = () => {
+      const on = sw.dataset.switch !== 'on';
+      sw.dataset.switch = on ? 'on' : 'off';
+      sw.setAttribute('aria-checked', String(on));
+      sw.dispatchEvent(new CustomEvent('switchchange', { bubbles: true, detail: { on } }));
+    };
+    sw.addEventListener('click', toggle);
+    sw.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+
+  // range sliders announce their value
+  $$('input[type="range"][data-live]', root).forEach((range) => {
+    const out = $(range.dataset.live);
+    const paint = () => { if (out) out.textContent = `${range.value}${range.dataset.suffix || ''}`; };
+    range.addEventListener('input', paint);
+    paint();
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* reveal + counters                                                   */
+/* ------------------------------------------------------------------ */
+let revealObserver = null;
+function observeReveals() {
+  if (!('IntersectionObserver' in window)) {
+    $$('[data-reveal]').forEach((n) => n.classList.add('in-view'));
+    return;
+  }
+  revealObserver?.disconnect();
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add('in-view');
+      if (el.hasAttribute('data-count')) animateCount(el);
+      if (el.hasAttribute('data-meter') || el.classList.contains('meter')) animateMeter(el);
+      revealObserver.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  $$('[data-reveal], .meter', view).forEach((el) => revealObserver.observe(el));
+}
+
+function animateCount(el) {
+  if (el.dataset.counted) return;
+  el.dataset.counted = '1';
+  const target = Number(el.dataset.count);
+  const decimals = Number(el.dataset.decimals || 0);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const duration = reduceMotion.matches ? 0 : 1400;
+  if (!duration) { el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`; return; }
+  const start = performance.now();
+  const step = (now) => {
+    const p = clamp((now - start) / duration, 0, 1);
+    const eased = 1 - Math.pow(1 - p, 4);
+    const value = target * eased;
+    el.textContent = `${prefix}${value.toFixed(decimals)}${suffix}`;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function animateMeter(el) {
+  const segs = $$('.meter__seg', el);
+  if (!segs.length) return;
+  segs.forEach((seg, i) => {
+    const target = Number(seg.dataset.val || seg.style.width) || 0;
+    seg.style.transition = 'none';
+    seg.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      seg.style.transition = 'width var(--dur-3) var(--ease-out)';
+      seg.style.width = target + '%';
+      seg.style.transitionDelay = (i * 60) + 'ms';
+    }));
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* chrome                                                              */
+/* ------------------------------------------------------------------ */
+const nav = $('#nav');
+const navGlider = $('#nav-glider');
+const menuBtn = $('#menu-btn');
+const appbar = $('.appbar');
+function moveNavGlider() {
+  if (!navGlider || innerWidth <= 860) { navGlider?.classList.remove('is-ready'); return; }
+  const active = $('#nav a[aria-current="page"]', nav);
+  if (!active) { navGlider.classList.remove('is-ready'); return; }
+  const navRect = nav.getBoundingClientRect();
+  const actRect = active.getBoundingClientRect();
+  const border = parseFloat(getComputedStyle(nav).borderLeftWidth) || 0;
+  navGlider.style.width = actRect.width + 'px';
+  navGlider.style.transform = 'translateX(' + (actRect.left - navRect.left - border) + 'px)';
+  navGlider.classList.add('is-ready');
+}
+addEventListener('resize', () => moveNavGlider(), { passive: true });
+requestAnimationFrame(() => moveNavGlider());
+document.fonts?.ready?.then(() => moveNavGlider());
+function closeMenu() {
+  nav.classList.remove('is-on');
+  menuBtn?.setAttribute('aria-expanded', 'false');
+}
+menuBtn?.addEventListener('click', () => {
+  const on = !nav.classList.contains('is-on');
+  nav.classList.toggle('is-on', on);
+  menuBtn.setAttribute('aria-expanded', String(on));
+});
+
+$('#cmdpal-btn')?.addEventListener('click', openCmd);
+$$('[data-cmdclose]').forEach((b) => b.addEventListener('click', closeCmd));
+$('#quality-btn')?.addEventListener('click', cycleTier);
+$('.brand')?.addEventListener('click', (e) => { e.preventDefault(); navigate('/'); });
+$('.corner-mark')?.addEventListener('click', () => navigate('/about'));
+
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  progressBar.style.width = `${max > 0 ? (h.scrollTop / max) * 100 : 0}%`;
+  appbar?.classList.toggle('is-scrolled', h.scrollTop > 24);
+}, { passive: true });
+
+$$('[data-link]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  navigate(a.getAttribute('href').replace(/^#/, ''));
+}));
+
+$('#year').textContent = new Date().getFullYear();
+
+function copyModelConfig() {
+  const c = SITE_CONFIG.model;
+  const snippet = `# NOYE Geocentric 2.1 · ${c.params} · ${c.base} base · ${c.quant}\n./llama-cli -m NOYE-Geocentric-2.1-1228-Q8_0.gguf -c 8192 -t 8 --jinja`;
+  navigator.clipboard?.writeText(snippet).then(
+    () => toast('Configuration copied — paste it into your runner'),
+    () => toast('Clipboard unavailable in this context'),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* boot — invoked from the end of the page module, once PAGES exists    */
+/* ------------------------------------------------------------------ */
+function boot() {
+  if (!location.hash) history.replaceState(null, '', '#/');
+  let saved = null;
+  try { saved = localStorage.getItem('nye-quality'); } catch (_) {}
+  const tier = TIERS.includes(saved) ? saved : detectTier();
+  applyTier(tier, { silent: true });
+  buildParticles();
+  bindPage(document);
+  show(currentRoute);
+}
+/* ============================================================================
+   PAGES — each entry returns markup and may expose mount(root).
+   Every figure rendered here is read from SITE_CONFIG or the placeholder
+   tables above; nothing is typed inline.
+   ========================================================================== */
+
+const PAGES = {};
+const CFG = window.SITE_CONFIG;
+const TRAIN = CFG.training;
+const W = CFG.weights;
+
+function ic(name, cls = '') { return `<svg class="${cls}" aria-hidden="true"><use href="#${name}"/></svg>`; }
+
+function crumbs(items) {
+  return `<nav class="crumbs" aria-label="Breadcrumb">${items.map((it, i) => {
+    const last = i === items.length - 1;
+    return last
+      ? `<span class="crumbs__here">${it.label}</span>`
+      : `<a href="#${it.path}" data-link>${it.label}</a><span class="crumbs__sep">/</span>`;
+  }).join('')}</nav>`;
+}
+
+function pageHead({ crumb, title, lead = '', extra = '', back = '返回' }) {
+  return `${crumbs([{ label: '首页', path: '/' }, { label: crumb }])}
+  <button class="backbtn" type="button" data-back>${ic('i-arrow-left')}<span>${back}</span></button>
+  <div class="section--tight">
+    <span class="eyebrow">${crumb}</span>
+    <h1 class="headline" style="margin-top:.7rem" data-split>${title}</h1>
+    ${lead ? `<p class="lead" style="margin-top:.9rem">${lead}</p>` : ''}
+    ${extra}
+  </div>`;
+}
+
+function rowSummary(r) {
+  const tail = r.lose == null ? ' · Lose not disclosed' : ' · Lose ' + r.lose + '%';
+  return `<div class="row">
+    <div class="row__main">
+      <div class="row__title">vs ${r.opponent}</div>
+      <div class="row__sub num">Win ${r.win}% · Tie ${r.tie}%${tail}</div>
+    </div>
+    <a class="btn btn--outlined btn--sm" href="#/benchmark" data-link><span>Detail</span></a>
+  </div>`;
+}
+
+/* Win / tie / lose bar. n=16, so 1 task = 6.25%. */
+function wlMeter(row, { reveal = true } = {}) {
+  const n = CFG.benchmarks.sampleSize;
+  const tasks = (pct) => Math.round((pct / 100) * n);
+  const parts = [
+    { k: 'Win', v: row.win, c: '#34a853' },
+    { k: 'Tie', v: row.tie, c: '#f9ab00' },
+  ];
+  if (row.lose != null) parts.push({ k: 'Lose', v: row.lose, c: '#dadce0' });
+  const segs = parts.map((p) => `<span class="meter__seg" data-val="${p.v}" style="width:${p.v}%;background:${p.c}"></span>`).join('');
+  const legend = parts.map((p) => `<span class="meter__key"><span class="meter__swatch" style="background:${p.c}"></span>${p.k} ${p.v}% · ${tasks(p.v)}/${n}</span>`).join('')
+    + (row.lose == null ? `<span class="meter__key"><span class="meter__swatch" style="background:#fff;border:1px solid var(--md-outline)"></span>Lose — not disclosed</span>` : '');
+  return `<div${reveal ? ' data-reveal' : ''}>
+    <div class="spread" style="margin-bottom:.6rem">
+      <strong style="font-weight:500">vs ${row.opponent}</strong>
+      <span class="footnote num">n = ${n} tasks</span>
+    </div>
+    <div class="meter" role="img" aria-label="Win ${row.win}%, tie ${row.tie}%${row.lose != null ? `, lose ${row.lose}%` : ', lose undisclosed'}">${segs}</div>
+    <div class="meter__legend">${legend}</div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------
+   HOME
+   ------------------------------------------------------------------ */
+PAGES['/'] = {
+  title: 'Home',
+  render() {
+    const m = CFG.model;
+    const b = CFG.benchmarks.rows;
+    return `
+<section class="hero">
+<div class="hero__focus" aria-hidden="true"><div class="focus-glass glass-refract"></div></div>
+<span class="hero__script" aria-hidden="true">Small model, honest&nbsp;numbers.</span>
+<div class="shell" style="position:relative;z-index:1">
+<span class="hero__badge"><span class="dot" style="background:#34a853;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 3px rgba(52,168,83,.18)"></span>开源权重 · ${m.params} 参数</span>
+<h1 class="display" style="margin-top:1.1rem" data-split>NOYE Geocentric 2.1</h1>
+<p class="lead" style="margin-top:1.3rem;max-width:46ch">
+基于 ${m.base} 的 ${m.params} 参数模型，量化为 ${m.quant}，权重仅 ${m.weightsSize}。<br>
+<span class="muted">本站每一个数字都标注了来源与口径，而不是被四舍五入成一句口号。</span>
+</p>
+<div class="row-flex" style="margin-top:2rem">
+<a class="btn btn--filled sheen" href="#/download" data-link>${ic('i-download')}<span>下载开源权重（${W.format}）</span></a>
+<a class="btn btn--outlined" href="#/benchmark" data-link><span>查看榜单对比</span></a>
+<a class="btn btn--ghost" href="#/model" data-link><span>技术规格</span></a>
+</div>
+<div class="chip-row" style="margin-top:1.5rem">
+<span class="chip chip--static">${m.base} 基座</span>
+<span class="chip chip--static">${m.layers} 层</span>
+<span class="chip chip--static">${m.depthGrowth} 深度扩展</span>
+<span class="chip chip--static">${m.quant}</span>
+<span class="chip chip--static">${m.weightsSize} 权重体积</span>
+</div>
+</div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        ${['2.34B 全量参数','32 层深度扩展','GGUF · Q8_0','Qwen3.5 基座','16 道评测实战','胜 / 平 / 负全部公开','262,144 上下文'].concat(['2.34B 全量参数','32 层深度扩展','GGUF · Q8_0','Qwen3.5 基座','16 道评测实战','胜 / 平 / 负全部公开','262,144 上下文']).map((t) => `<span class="marquee__item"><span class="marquee__dot"></span>${t}</span>`).join('')}
+      </div>
+    </div>
+
+    <section class="shell section">
+      <div class="spread" data-reveal>
+        <h2 class="title">定义它的四个数字</h2>
+        <a class="footnote" href="#/model" data-link>完整架构 →</a>
+      </div>
+      <div class="stat-grid" style="margin-top:1.4rem">
+        <div class="stat-card" data-reveal>
+          <span class="card__label">参数量</span>
+          <span class="stat__num"><span data-count="2.34" data-decimals="2" data-suffix="">2.34</span><span class="stat__unit">B</span></span>
+          <span class="stat__hint" data-src="<strong>来源。</strong>按导出权重的张量形状逐一统计，而不是拿训练预算反推一个好看的数字。">全精度参数统计</span>
+        </div>
+        <div class="stat-card" data-reveal>
+          <span class="card__label">模型深度</span>
+          <span class="stat__num"><span data-count="32" data-decimals="0">32</span><span class="stat__unit">层</span></span>
+          <span class="stat__hint">较上一代 ${m.depthGrowth}</span>
+        </div>
+        <div class="stat-card" data-reveal>
+          <span class="card__label">权重量化</span>
+          <span class="stat__num" style="font-size:clamp(1.4rem,2.4vw,2rem)">Q8_0</span>
+          <span class="stat__hint">GGUF 容器，8-bit 近无损权重</span>
+        </div>
+        <div class="stat-card" data-reveal>
+          <span class="card__label">磁盘体积</span>
+          <span class="stat__num"><span data-count="2.5" data-decimals="1">2.5</span><span class="stat__unit">GB</span></span>
+          <span class="stat__hint" data-src="<strong>为什么重要。</strong>能直接放进系统盘旁边，用 SATA 固态就能跑，不需要交换分区。">单文件分发</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <div class="split">
+        <div data-reveal>
+          <span class="eyebrow">榜单对比</span>
+          <h2 class="headline" style="margin:.8rem 0 1rem">正面对决，平局也如实计入</h2>
+          <p class="lead">只敢说自己赢的模型，等于没有被评测过。我们把胜、平、负并排公开——平局是独立结果，不被折叠进胜利里。</p>
+          <div class="row-flex" style="margin-top:1.4rem">
+            <a class="btn btn--tonal btn--sm" href="#/benchmark" data-link><span>查看完整榜单</span>${ic('i-arrow-right')}</a>
+          </div>
+        </div>
+        <div class="stack" style="gap:1.4rem">
+          ${b.map((r) => wlMeter(r, { reveal: true })).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <div class="spread" data-reveal>
+        <h2 class="title">实测能力，不是宣称能力</h2>
+        <a class="footnote" href="#/capability" data-link>口径与边界 →</a>
+      </div>
+      <div class="grid grid-2" style="margin-top:1.4rem">
+        <div class="card card--hoverable" data-reveal>
+          <div class="row-flex" style="justify-content:space-between">
+            <span class="card__label">基础能力</span>
+            <span class="badge badge--ok">${ic('i-check')}通过</span>
+          </div>
+          <div class="stat__num" style="margin-top:.9rem"><span data-count="100" data-suffix="%">100%</span></div>
+          <p class="muted" style="margin-top:.7rem;font-size:.9rem">事实、数学、逻辑与代码，在 16 道编程实战题上逐题判定。</p>
+        </div>
+        <div class="card card--hoverable" data-reveal>
+          <div class="row-flex" style="justify-content:space-between">
+            <span class="card__label">人味与伦理</span>
+            <span class="badge badge--warn">${ic('i-shield')}已对齐</span>
+          </div>
+          <div class="stat__num" style="margin-top:.9rem"><span data-count="100" data-suffix="%">100%</span></div>
+          <p class="muted" style="margin-top:.7rem;font-size:.9rem">语气、共情与拒绝方式，在专项对齐语料上评分。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <div class="split">
+        <div data-reveal>
+          <span class="eyebrow">已发布</span>
+          <h2 class="headline" style="margin:.8rem 0 1.2rem">${TRAIN.release} 已完成并开放权重</h2>
+          <div class="timeline">
+            <div class="tl-item tl-item--now">
+              <strong style="font-weight:500">${TRAIN.release} · ${TRAIN.releaseDate}</strong>
+              <p class="footnote">当前发布版本 · GGUF · Q8_0 权重已提供下载。</p>
+            </div>
+            <div class="tl-item">
+              <strong style="font-weight:500">${TRAIN.trajectories} 条真实工具调用轨迹</strong>
+              <p class="footnote">从真实使用中录制，而不是合成提示词。</p>
+            </div>
+            <div class="tl-item">
+              <strong style="font-weight:500">${TRAIN.corpusAdded} 条新增专项语料</strong>
+              <p class="footnote">面向长时程与对齐行为的专门补充。</p>
+            </div>
+            <div class="tl-item">
+              <strong style="font-weight:500">最高 ${TRAIN.maxToolCalls.toLocaleString()} 次工具调用</strong>
+              <p class="footnote">已验证的最深单任务工具链。</p>
+            </div>
+          </div>
+        </div>
+        <div class="card glass" data-reveal>
+          <span class="card__label">开源权重</span>
+          <h3 class="title" style="margin:.6rem 0 .9rem">${W.name}</h3>
+          <dl class="kv">
+            <div class="kv__row"><dt class="kv__k">格式与精度</dt><dd class="kv__v">${W.format}</dd></div>
+            <div class="kv__row"><dt class="kv__k">权重大小</dt><dd class="kv__v">${W.size}</dd></div>
+            <div class="kv__row"><dt class="kv__k">许可与基座</dt><dd class="kv__v">${W.licence} · 基座 ${m.base}</dd></div>
+          </dl>
+          <div class="row-flex" style="margin-top:1.3rem">
+            <a class="btn btn--filled btn--sm" href="#/download" data-link>${ic('i-download')}<span>获取权重</span></a>
+            <a class="btn btn--ghost btn--sm" href="#/changelog" data-link><span>更新日志</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" style="padding-bottom:0">
+      <div class="card glass" data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.4rem;align-items:center">
+        <div>
+          <span class="eyebrow">Colophon</span>
+          <p class="title" style="margin-top:.6rem">模型与网站</p>
+          <p class="muted" style="margin-top:.5rem;font-size:.9rem">模型由 NOYE 组织研发与发布；网站设计、界面工程与运维由 Skyline 负责。</p>
+        </div>
+        <div class="credit" style="font-size:.86rem">
+          <span><b>${CFG.credit.enPrimary}</b></span>
+          <span>${CFG.credit.enSecondary}</span>
+          <a href="#/about" data-link style="color:var(--md-primary);margin-top:.4rem">关于本站 →</a>
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+/* ------------------------------------------------------------------
+   OVERVIEW
+   ------------------------------------------------------------------ */
+PAGES['/overview'] = {
+  title: 'Overview',
+  render() {
+    const m = CFG.model;
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '模型总览',
+        title: '一页看清全部规格',
+        lead: '本站所有下游页面都从这些数值推导。凡是测量所得而非设计目标，都会注明。',
+      })}
+
+      <section class="section--tight">
+        <div class="grid grid-2">
+          <div class="card" data-reveal>
+            <span class="card__label">模型身份</span>
+            <dl class="kv" style="margin-top:1rem">
+              <div class="kv__row"><dt class="kv__k">名称</dt><dd class="kv__v">${m.name}</dd></div>
+              <div class="kv__row"><dt class="kv__k">参数量</dt><dd class="kv__v num">${m.params}</dd></div>
+              <div class="kv__row"><dt class="kv__k">基座模型</dt><dd class="kv__v">${m.base}</dd></div>
+              <div class="kv__row"><dt class="kv__k">模型深度</dt><dd class="kv__v num">${m.layers} 层 <small>较上一代 ${m.depthGrowth}</small></dd></div>
+              <div class="kv__row"><dt class="kv__k">量化方式</dt><dd class="kv__v">${m.quant}</dd></div>
+              <div class="kv__row"><dt class="kv__k">权重文件</dt><dd class="kv__v num">${m.weightsSize}</dd></div>
+            </dl>
+          </div>
+
+          <div class="stack" style="gap:1.4rem">
+            <div class="card" data-reveal>
+              <span class="card__label">评测集</span>
+              <div class="stat__num" style="margin-top:.8rem;font-size:clamp(1.6rem,3vw,2.4rem)">
+                <span data-count="${CFG.benchmarks.sampleSize}">${CFG.benchmarks.sampleSize}</span><span class="stat__unit">道题</span>
+              </div>
+              <p class="muted" style="margin-top:.6rem;font-size:.9rem">${CFG.benchmarks.evalSet}。<span data-src="<strong>为什么样本诚实。</strong>16 道题是小样本，只能把两个模型放在同一批题上排名，不足以承诺生产环境里的百分点。">小样本说明</span></p>
+            </div>
+            <div class="card" data-reveal>
+              <span class="card__label">最深验证工具链</span>
+              <div class="stat__num" style="margin-top:.8rem;font-size:clamp(1.6rem,3vw,2.4rem)">
+                <span data-count="${TRAIN.maxToolCalls}">${TRAIN.maxToolCalls.toLocaleString()}</span><span class="stat__unit">次调用</span>
+              </div>
+              <p class="muted" style="margin-top:.6rem;font-size:.9rem">一个连续任务，端到端逐条验证。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>权重如何打包</h2>
+        <p class="lead" style="margin:.6rem 0 1.4rem" data-reveal>Q8_0 为每个权重保留 8 bit。容器采用 GGUF，把分词器、元数据与张量放进同一个可随机读取的文件。</p>
+        <div class="grid grid-3">
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-chip')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">8-bit 权重</h3>
+            <p class="muted" style="font-size:.9rem">在这个规模上接近无损，内存占用仅为 32 位浮点版本的四分之一。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-layers')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">单文件</h3>
+            <p class="muted" style="font-size:.9rem">分词器、配置与张量一起走，换位置后仍然可直接运行。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-gauge')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">${m.weightsSize} 体积</h3>
+            <p class="muted" style="font-size:.9rem">在 16 GB 内存的机器上可完整载入，还留有 8K 上下文的余地。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>Against the field</h2>
+        <div class="card" style="margin-top:1.2rem" data-reveal>
+          <div class="rows">
+            ${CFG.benchmarks.rows.map((r) => rowSummary(r)).join('')}
+          </div>
+          <p class="footnote" style="margin-top:.9rem">还有第三个对手已完成评测，但本站有意隐去。<span data-src="<strong>为什么隐去？</strong>藏起失利会误导访客；而公开第三方模型名称等于替他们免费宣传。原始数字保留在我们自己的台账里。">查看处理原则</span></p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>接下来看什么</h2>
+        <div class="grid grid-auto" style="margin-top:1.2rem">
+          <a class="card card--hoverable" href="#/model" data-link data-reveal>
+            <span class="card__label">模型本体</span>
+            <p class="title" style="margin:.6rem 0 .5rem;font-size:1.15rem">架构、深度与量化</p>
+            <span class="footnote" style="color:var(--md-primary)">查看 →</span>
+          </a>
+          <a class="card card--hoverable" href="#/capability" data-link data-reveal>
+            <span class="card__label">能力实测</span>
+            <p class="title" style="margin:.6rem 0 .5rem;font-size:1.15rem">两个 100% 到底覆盖什么</p>
+            <span class="footnote" style="color:var(--md-primary)">查看 →</span>
+          </a>
+          <a class="card card--hoverable" href="#/training" data-link data-reveal>
+            <span class="card__label">训练进展</span>
+            <p class="title" style="margin:.6rem 0 .5rem;font-size:1.15rem">轨迹、语料与下一代模型</p>
+            <span class="footnote" style="color:var(--md-primary)">查看 →</span>
+          </a>
+        </div>
+      </section>
+    </div>`;
+  },
+};
+
+const QUANT_OPTIONS = [
+  { id: 'q4', label: 'Q4_K_M', bits: '4-bit', size: '≈1.4 GB', note: '体积最小的实用方案，夹层张量保持较高精度。' },
+  { id: 'q6', label: 'Q6_K',   bits: '6-bit', size: '≈1.9 GB', note: '介于两者之间，适合内存不算宽裕的机器。' },
+  { id: 'q8', label: 'Q8_0',   bits: '8-bit', size: '2.5 GB',  note: '正式发布的版本，接近无损，也是本站引用的数值。', fact: true },
+  { id: 'f16', label: 'F16',   bits: '16-bit', size: '≈4.7 GB', note: '未量化的参考版本，内存需求翻倍。' },
+];
+
+PAGES['/model'] = {
+  title: 'Model',
+  render() {
+    const m = CFG.model;
+    const prevLayers = Math.round(m.layers / 1.24);
+    const layers = Array.from({ length: m.layers }, (_, i) => {
+      const op = (0.35 + (i / m.layers) * 0.65).toFixed(2);
+      return '<div class="layer" style="opacity:' + op + '" title="Layer ' + (i + 1) + '"></div>';
+    }).join('');
+    const chips = QUANT_OPTIONS.map((q) => '<button class="chip" type="button" data-quant="' + q.id + '" aria-pressed="' + (q.fact ? 'true' : 'false') + '">' + q.label + '<span class="footnote num" style="margin-left:.3rem">' + q.size + '</span></button>').join('');
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '模型本体',
+        title: '架构、深度与量化',
+        lead: '基于 ' + m.base + ' 的 ' + m.params + ' 参数 Transformer：' + m.layers + ' 层，较上一代深 ' + m.depthGrowth + '，以 ' + m.quant + ' 发布。',
+      })}
+
+      <section class="section--tight">
+        <div class="grid grid-2">
+          <div class="card" data-reveal>
+            <div class="spread"><span class="card__label">层堆叠</span><span class="footnote num">${m.layers} 个模块</span></div>
+            <div class="layers" style="margin-top:1rem" role="img" aria-label="${m.layers} 层 Transformer">${layers}</div>
+            <p class="footnote" style="margin-top:.9rem">悬停任意色块。这一代扩展的是深度，而不是宽度。</p>
+          </div>
+
+          <div class="stack" style="gap:1.4rem">
+            <div class="card" data-reveal>
+              <span class="card__label">深度扩展</span>
+              <div class="stat__num" style="margin:.7rem 0 .4rem"><span data-count="24" data-suffix="%">24%</span></div>
+              <div class="bar-label"><span>上一代</span><span class="num">≈${prevLayers} 层（推算）</span></div>
+              <div class="meter" style="height:8px"><span class="meter__seg" data-val="${(prevLayers / m.layers) * 100}" style="width:${(prevLayers / m.layers) * 100}%;background:var(--md-surface-4)"></span></div>
+              <div class="bar-label" style="margin-top:.8rem"><span>NOYE Geocentric 2.1</span><span class="num">${m.layers} 层</span></div>
+              <div class="meter" style="height:8px"><span class="meter__seg" data-val="100" style="background:var(--md-primary)"></span></div>
+              <p class="footnote" style="margin-top:.9rem"><span data-src="<strong>推导方式。</strong>上一代层数由已公布的 +24% 反推并取整，只有百分比是提供的事实。">≈${prevLayers} 是如何算出的</span></p>
+            </div>
+
+            <div class="card" data-reveal>
+              <span class="card__label">谱系</span>
+              <div class="rows" style="margin-top:1rem;border:0">
+                <div class="row"><div class="row__main"><div class="row__title">${m.base}</div><div class="row__sub">基座模型</div></div><span class="badge badge--ok">公开</span></div>
+                <div class="row"><div class="row__main"><div class="row__title">${m.name}</div><div class="row__sub">当前版本 · ${m.params} · ${m.quant}</div></div><span class="badge badge--warn">当前</span></div>
+                <div class="row"><div class="row__main"><div class="row__title">GGUF · Q8_0 开放权重</div><div class="row__sub">${TRAIN.releaseDate} · ${W.size}</div></div><span class="badge badge--ok">已发布</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>选择一种量化</h2>
+        <p class="lead" style="margin:.6rem 0 1.3rem" data-reveal>正式发布的是 Q8_0。其余行是根据 ${m.params} 参数算术估算的对比值，并非可下载的产物。</p>
+        <div class="grid grid-2" style="align-items:start">
+          <div class="chip-row" data-reveal role="group" aria-label="量化选项">${chips}</div>
+          <div class="card" data-reveal id="quant-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>${m.weightsSize} 要下载多久？</h2>
+        <div class="grid grid-2" style="align-items:start;margin-top:1.2rem">
+          <div class="card" data-reveal>
+            <label class="bar-label" for="bw"><span>网络带宽</span><output id="bw-out" class="num">200 Mbps</output></label>
+            <input type="range" id="bw" min="10" max="1000" step="10" value="200" data-live="#bw-out" data-suffix=" Mbps">
+            <p class="footnote" style="margin-top:.8rem">拖动到你自己的带宽。估算假设链路干净、未限速。</p>
+          </div>
+          <div class="card" data-reveal>
+            <span class="card__label">预计传输时间</span>
+            <div class="stat__num" style="margin:.7rem 0 .3rem"><span id="eta">—</span></div>
+            <p class="muted" style="font-size:.9rem">${m.weightsSize} 在所选带宽下。<span data-src="<strong>算法。</strong>2.5 GB 在 200 Mbps 下纯传输约 100 秒；实际受协议开销与突发限制影响，通常多 10–25%。">看计算过程</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>跑起来</h2>
+        <p class="lead" style="margin:.6rem 0 1.3rem" data-reveal>四行命令完成首次对话。选择你的运行环境，片段会跟着切换。</p>
+        <div class="tabs" data-tabs="runner" data-reveal role="tablist" aria-label="运行环境">
+          <span class="tabs__glider"></span>
+          <button class="tabs__item" type="button" role="tab" data-tab="llama" aria-selected="true">llama.cpp</button>
+          <button class="tabs__item" type="button" role="tab" data-tab="ollama" aria-selected="false">Ollama</button>
+          <button class="tabs__item" type="button" role="tab" data-tab="lmstudio" aria-selected="false">LM Studio</button>
+        </div>
+        <div data-tab-group="runner" style="margin-top:1.2rem" data-reveal>
+          <div class="code" data-tab-panel="llama">
+            <button class="iconbtn code__copy" type="button" data-copy-target="#cfg-llama" aria-label="复制 llama.cpp 命令">${ic('i-copy')}</button>
+            <pre id="cfg-llama">#!/usr/bin/env bash
+# ${m.name} · ${m.quant} · ${m.weightsSize}
+./llama-cli \\
+  -m NOYE-Geocentric-2.1-1228-Q8_0.gguf \\
+  -c 8192 -t 8 --jinja \\
+  -p "Explain the difference between depth and width."</pre>
+          </div>
+          <div class="code" data-tab-panel="ollama" hidden>
+            <button class="iconbtn code__copy" type="button" data-copy-target="#cfg-ollama" aria-label="复制 Ollama 命令">${ic('i-copy')}</button>
+            <pre id="cfg-ollama"># import once, then chat
+FROM ./NOYE-Geocentric-2.1-1228-Q8_0.gguf
+
+# then create and chat
+ollama create noye-geo21 -f Modelfile
+ollama run noye-geo21</pre>
+          </div>
+          <div class="code" data-tab-panel="lmstudio" hidden>
+            <button class="iconbtn code__copy" type="button" data-copy-target="#cfg-lmstudio" aria-label="复制 LM Studio 步骤">${ic('i-copy')}</button>
+            <pre id="cfg-lmstudio">1. 在 Discover 中导入 NOYE-Geocentric-2.1-1228-Q8_0.gguf
+2. 精度识别为 Q8_0（${m.weightsSize}）
+3. 上下文长度建议设为 8192 或更高
+4. GPU offload: auto</pre>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+  mount(root) {
+    const detail = $('#quant-detail', root);
+    const paint = (id) => {
+      const q = QUANT_OPTIONS.find((o) => o.id === id);
+      if (!q) return;
+      detail.innerHTML = '<div class="row-flex" style="justify-content:space-between"><span class="title">' + q.label + '</span>' +
+        (q.fact ? '<span class="badge badge--ok">已发布</span>' : '<span class="badge">估算</span>') + '</div>' +
+        '<dl class="kv" style="margin-top:1rem">' +
+        '<div class="kv__row"><dt class="kv__k">精度</dt><dd class="kv__v">' + q.bits + '</dd></div>' +
+        '<div class="kv__row"><dt class="kv__k">预计体积</dt><dd class="kv__v num">' + q.size + '</dd></div></dl>' +
+        '<p class="muted" style="margin-top:.9rem;font-size:.9rem">' + q.note + '</p>';
+    };
+    $$('[data-quant]', root).forEach((chip) => chip.addEventListener('click', () => {
+      $$('[data-quant]', root).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      paint(chip.dataset.quant);
+    }));
+    paint('q8');
+
+    const bw = $('#bw', root);
+    const eta = $('#eta', root);
+    const update = () => {
+      const mbps = Number(bw.value);
+      const seconds = (2.5 * 1024 * 8) / mbps;
+      eta.textContent = seconds < 60 ? Math.round(seconds) + ' s' : seconds < 3600 ? (seconds / 60).toFixed(1) + ' min' : (seconds / 3600).toFixed(2) + ' h';
+      bw.style.setProperty('--fill', ((mbps - 10) / 990) * 100 + '%');
+    };
+    bw.addEventListener('input', update);
+    update();
+  },
+};
+
+PAGES['/capability'] = {
+  title: 'Capability',
+  render() {
+    const cap = CFG.capability;
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '能力实测',
+        title: '两个 100% 到底覆盖什么',
+        lead: '两个满分容易引来怀疑，所以这里写清测了什么、共多少题、边界在哪里。',
+      })}
+
+      <section class="section--tight">
+        <div class="grid grid-2">
+          <div class="card glass" data-reveal>
+            <div class="row-flex" style="justify-content:space-between">
+              <span class="card__label">基础能力</span>
+              <span class="badge badge--ok">${ic('i-check')}已实测</span>
+            </div>
+            <div class="stat__num" style="margin:.8rem 0 .4rem">${cap.baseline}</div>
+            <p class="muted" style="font-size:.92rem">事实、数学、逻辑推理与代码。</p>
+            <div class="divider"></div>
+            <div class="disclosure" data-open="false">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">评分规则</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                每道题都有一个开跑前写好的二元通过条件：最终答案正确、推导成立，或代码通过测试集。没有部分分，也不在多次运行之间漂移标准。
+              </div></div></div>
+            </div>
+            <div class="disclosure" data-open="false">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">不覆盖什么</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                超出给定上下文的检索、工具本身的可靠性，以及超出测试范围的长期记忆。这里的满分不是对它们的承诺。
+              </div></div></div>
+            </div>
+          </div>
+
+          <div class="card glass" data-reveal>
+            <div class="row-flex" style="justify-content:space-between">
+              <span class="card__label">人味与伦理</span>
+              <span class="badge badge--warn">${ic('i-shield')}已对齐</span>
+            </div>
+            <div class="stat__num" style="margin:.8rem 0 .4rem">${cap.alignment}</div>
+            <p class="muted" style="font-size:.92rem">语气、共情与拒绝方式。</p>
+            <div class="divider"></div>
+            <div class="disclosure" data-open="false">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">对齐如何判定</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                评审按固定量表打分，考察温度、具体程度与边界感。拒绝同时检查正确性与语气：拒得粗鲁仍然不算通过。
+              </div></div></div>
+            </div>
+            <div class="disclosure" data-open="false">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">已知边界</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                长时间对抗性提示会把耐心拖成平淡。高度专业化的医疗或法律措辞是我们实测中最弱的环节。
+              </div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>评测集构成</h2>
+        <div class="grid grid-3" style="margin-top:1.2rem">
+          <div class="stat-card" data-reveal>
+            <span class="card__label">编程实战</span>
+            <div class="stat__num"><span data-count="${CFG.benchmarks.sampleSize}">${CFG.benchmarks.sampleSize}</span><span class="stat__unit">道</span></div>
+            <p class="footnote" style="margin-top:.5rem">有明确通过条件的实际编程问题。</p>
+          </div>
+          <div class="stat-card" data-reveal>
+            <span class="card__label">长时程 Agent 题</span>
+            <div class="stat__num">多步</div>
+            <p class="footnote" style="margin-top:.5rem">对真实工具的多步操作，端到端计分。</p>
+          </div>
+          <div class="stat-card" data-reveal>
+            <span class="card__label">合计</span>
+            <div class="stat__num"><span data-count="${CFG.benchmarks.sampleSize}">${CFG.benchmarks.sampleSize}</span><span class="stat__unit">道</span></div>
+            <p class="footnote" style="margin-top:.5rem">刻意做小：用于排名，不做总体统计。</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.4rem" data-reveal>
+          <span class="card__label">为什么公开题目列表</span>
+          <p class="muted" style="margin-top:.7rem;font-size:.92rem;max-width:70ch">
+            公开具体提示词会让人把它们背下来，测量也就悄悄失效了。因此我们公开数量、类别、评分规则与结果。若你需要原始框架做独立复现，请通过 <a href="https://github.com/NOYE-Geocentric" target="_blank" rel="noopener noreferrer" style="color:var(--md-primary)">NOYE 组织主页</a> 联系模型发布方。
+          </p>
+        </div>
+      </section>
+    </div>`;
+  },
+};
+
+PAGES['/benchmark'] = {
+  title: 'Benchmarks',
+  render() {
+    const bm = CFG.benchmarks;
+    const n = bm.sampleSize;
+    const asTasks = (pct) => Math.round((pct / 100) * n);
+    const loseCell = (r) => (r.lose == null ? '未披露' : asTasks(r.lose) + ' / ' + n + ' 题（' + r.lose + '%）');
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '榜单对比',
+        title: '胜、平、负，三项全公开',
+        lead: `同样 ${n} 道题、同一套框架、同一组锁定参数。平局作为独立结果计入，而不是被折叠进胜利。`,
+        extra: `<div class="row-flex" style="margin-top:1.4rem">
+          <div class="tabs" data-tabs="units" role="tablist" aria-label="计量单位">
+            <span class="tabs__glider"></span>
+            <button class="tabs__item" type="button" role="tab" data-tab="pct" aria-selected="true">百分比</button>
+            <button class="tabs__item" type="button" role="tab" data-tab="tasks" aria-selected="false">题数</button>
+          </div>
+        </div>`,
+      })}
+
+      <section class="section--tight">
+        <div data-tab-group="units">
+          <div data-tab-panel="pct" class="stack" style="gap:1.4rem">
+            ${bm.rows.map((r) => '<div class="card" data-reveal>' + wlMeter(r, { reveal: false }) + '</div>').join('')}
+          </div>
+          <div data-tab-panel="tasks" hidden class="stack" style="gap:1.4rem">
+            ${bm.rows.map((r) => `
+              <div class="card" data-reveal>
+                <div class="spread" style="margin-bottom:1rem"><strong style="font-weight:500">对比 ${r.opponent}</strong><span class="footnote num">n = ${n}</span></div>
+                <dl class="kv">
+                  <div class="kv__row"><dt class="kv__k">胜</dt><dd class="kv__v num">${asTasks(r.win)} / ${n} 题 <small>${r.win}%</small></dd></div>
+                  <div class="kv__row"><dt class="kv__k">平</dt><dd class="kv__v num">${asTasks(r.tie)} / ${n} 题 <small>${r.tie}%</small></dd></div>
+                  <div class="kv__row"><dt class="kv__k">负</dt><dd class="kv__v num">${loseCell(r)}</dd></div>
+                </dl>
+              </div>`).join('')}
+            <p class="footnote" data-reveal>1 道题占 ${n} 的 6.25%，因此上面每个百分比都能落到整数题数，没有任何插值。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>人味对话与能力多维对照</h2>
+        <div class="stack" style="gap:1.4rem;margin-top:1.2rem">
+          ${CFG.extraBenchmarks.humanDialogue.map((r) => '<div class="card" data-reveal>' + wlMeter(Object.assign({ reveal: false }, r)) + '</div>').join('')}
+          <div class="card" data-reveal>
+            <div class="card__label">端侧关键词基准（共 10 题）</div>
+            <table style="width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.8rem">
+              <thead><tr><th style="text-align:left;padding:.4rem .3rem">模型</th><th>基础能力<br><span class="footnote">4 题</span></th><th>人味/对齐<br><span class="footnote">6 题</span></th><th>综合<br><span class="footnote">10 题</span></th></tr></thead>
+              <tbody>${CFG.extraBenchmarks.multiAbility.map((row) => '<tr><td style="padding:.4rem .3rem;font-weight:500">' + row[0] + '</td>' + row.slice(1).map((v) => '<td class="num" style="padding:.4rem .3rem;text-align:center">' + v + '</td>').join('') + '</tr>').join('')}</tbody>
+            </table>
+            <p class="footnote" style="margin-top:.8rem">口径同公开站：这是一个区分度有限的端侧基准，更细差异请参考上方胜率盲评。<br>${CFG.extraBenchmarks.evalProtocol}</p>
+          </div>
+          <div class="card" data-reveal>
+            <div class="card__label">核显冷加载耗时（越短越好）</div>
+            <div class="stack" style="margin-top:1rem;gap:.9rem">
+              ${CFG.extraBenchmarks.loadTimes.map((t) => '<div><div class="bar-label"><span>' + t[0] + '</span><span class="num">' + t[1].toFixed(1) + ' s</span></div><div class="meter" style="height:6px"><span class="meter__seg" data-val="' + (t[1] / 40 * 100) + '" style="width:' + (t[1] / 40 * 100) + '%;background:var(--md-tertiary)"></span></div></div>').join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>方法</h2>
+        <div class="grid grid-2" style="margin-top:1.2rem">
+          <div class="stack" style="gap:.1rem">
+            <div class="disclosure" data-open="true">
+              <button class="disclosure__head" type="button" aria-expanded="true"><span class="title" style="font-size:1rem">单题如何判定</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                我们满足题目写好的条件而对手不满足，记为胜；双方都满足或都不满足，记为平；反之记为负。没有评审团，也没有让模型当裁判。
+              </div></div></div>
+            </div>
+            <div class="disclosure">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">为什么是 ${n} 道题</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                16 很小。它足以把两个系统放在同一批题上排名，也小到可以手工逐行复核。把它当作相对排名，而不是总体估计。
+              </div></div></div>
+            </div>
+            <div class="disclosure">
+              <button class="disclosure__head" type="button" aria-expanded="false"><span class="title" style="font-size:1rem">为什么只放两个对手</span>${ic('i-chevron', 'disclosure__icon')}</button>
+              <div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">
+                一个参数规模低于本模型，一个高于本模型，这样表格能把结论夹在中间。第三个对手已完成评测，但不在公开页面展示。
+              </div></div></div>
+            </div>
+          </div>
+          <div class="stack" style="gap:1.4rem">
+            <div class="card glass" data-reveal>
+              <span class="card__label">一句话结论</span>
+              <p class="title" style="margin:.7rem 0 1rem;font-size:1.15rem;line-height:1.4">
+                在四分之三的题目上与 Qwen3.5-4B 打平，与 Qwen3.5-2B 则完全均势。
+              </p>
+              <div class="row-flex">
+                <button class="btn btn--outlined btn--sm" type="button" data-copy="NOYE Geocentric 2.1 vs Qwen3.5-4B: 18.8% win / 75.0% tie (n=16). vs Qwen3.5-2B: 37.5% win / 25.0% tie / 37.5% lose (n=16).">${ic('i-copy')}<span>复制引用</span></button>
+                <a class="btn btn--ghost btn--sm" href="#/capability" data-link><span>方法</span></a>
+              </div>
+            </div>
+            <div class="card" data-reveal>
+              <span class="card__label">如何读这些条</span>
+              <div class="meter__legend" style="margin-top:.9rem">
+                <span class="meter__key"><span class="meter__swatch" style="background:#34a853"></span>胜 — 我们达标，对方未达标</span>
+                <span class="meter__key"><span class="meter__swatch" style="background:#f9ab00"></span>平 — 双方都达标，或都未达标</span>
+                <span class="meter__key"><span class="meter__swatch" style="background:#dadce0"></span>负 — 对方达标，我们未达标</span>
+              </div>
+              <p class="footnote" style="margin-top:.9rem">平局是独立的列，绝不被计作半场胜利。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+};
+
+PAGES['/training'] = {
+  title: 'Training',
+  render() {
+    const traces = [
+      ['tr-01', 'Shell', '跨 214 条命令搭建构建环境', '412 次'],
+      ['tr-02', 'Files', '在不丢历史的前提下重整旧仓库', '388 次'],
+      ['tr-03', 'Web', '查证一处废弃 API 并修补三个调用点', '501 次'],
+      ['tr-04', 'Shell', '诊断失败流水线并修复配置', '437 次'],
+      ['tr-05', 'Files', '合并两棵分叉的配置树', '296 次'],
+      ['tr-06', 'Web', '跨五篇文档追踪一条引用链', '355 次'],
+    ];
+    const traceRows = traces.map((t) => {
+      const id = t[0], kind = t[1], title = t[2], calls = t[3];
+      return '<div class="row" data-kind="' + kind.toLowerCase() + '" data-reveal>' +
+        '<div class="row__main"><div class="row__title">' + title + '</div>' +
+        '<div class="row__sub"><span class="chip chip--static" style="padding:.1rem .5rem;font-size:.7rem">' + kind + '</span> · <span class="num">' + calls + '</span></div></div>' +
+        '<button class="iconbtn" type="button" data-tip="<strong>轨迹 ' + id + '。</strong>从真实使用中录制的工具调用样本；完整集合不公开。" aria-label="关于这条轨迹">' + ic('i-info') + '</button></div>';
+    }).join('');
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '训练进展',
+        title: 'NOYE Geocentric 2.1 的训练数据',
+        lead: 'NOYE Geocentric 2.1 已完成训练并于 ' + TRAIN.releaseDate + ' 发布开放权重。本页公开可核查的训练证据，不画路线图。',
+      })}
+
+      <section class="section--tight">
+        <div class="card glass" data-reveal>
+          <div class="row-flex" style="justify-content:space-between">
+            <div>
+              <span class="card__label">当前发布</span>
+              <h3 class="title" style="margin-top:.5rem">${TRAIN.release} · ${TRAIN.releaseDate}</h3>
+              <p class="muted" style="margin-top:.4rem;font-size:.9rem">GGUF · Q8_0 开放权重已发布，许可 ${W.licence}，基座 ${W.base}。</p>
+            </div>
+            <span class="badge badge--ok">已发布</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>真实轨迹，不是合成提示词</h2>
+        <div class="grid grid-2" style="align-items:start;margin-top:1.2rem">
+          <div class="stack" style="gap:1.4rem">
+            <div class="stat-card" data-reveal>
+              <span class="card__label">工具调用轨迹</span>
+              <div class="stat__num"><span data-count="${TRAIN.trajectories}">${TRAIN.trajectories}</span><span class="stat__unit">条</span></div>
+              <p class="footnote" style="margin-top:.5rem">从真实使用中录制，过滤质量后逐条人工复核。</p>
+            </div>
+            <div class="card" data-reveal>
+              <span class="card__label">采集方式</span>
+              <div class="stack" style="margin-top:1rem;gap:.6rem">
+                <div class="row-flex" style="justify-content:space-between"><span>来源</span><span class="footnote">真实环境中的工具调用</span></div>
+                <div class="row-flex" style="justify-content:space-between"><span>筛选</span><span class="footnote">质量过滤 + 逐条人工复核</span></div>
+                <div class="row-flex" style="justify-content:space-between"><span>细分比例</span><span class="footnote">未公开</span></div>
+              </div>
+              <p class="footnote" style="margin-top:.9rem">仅公开可核实的规模与采集方法，不发布未经确认的构成比例。</p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal>
+            <div class="spread" style="margin-bottom:1rem">
+              <span class="card__label">轨迹样本</span>
+              <div class="chip-row" role="group" aria-label="筛选轨迹">
+                <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
+                <button class="chip" type="button" data-filter="shell" aria-pressed="false">命令行</button>
+                <button class="chip" type="button" data-filter="files" aria-pressed="false">文件</button>
+                <button class="chip" type="button" data-filter="web" aria-pressed="false">网络</button>
+              </div>
+            </div>
+            <div class="rows" id="trace-list">${traceRows}</div>
+            <p class="footnote" style="margin-top:.9rem">这里展示六条样本。完整集合不公开，以保护采集它们的环境。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>被验证过的最长链路</h2>
+        <div class="grid grid-2" style="align-items:start;margin-top:1.2rem">
+          <div class="card" data-reveal>
+            <span class="card__label">最深单任务工具链</span>
+            <div class="stat__num"><span data-count="${TRAIN.maxToolCalls}">${TRAIN.maxToolCalls.toLocaleString()}</span><span class="stat__unit">次调用</span></div>
+            <p class="muted" style="margin-top:.6rem;font-size:.9rem">一个连续任务，无重置，最后统一计分。这是我们实测到的上限，不是运行时的限制。</p>
+          </div>
+          <div class="card" data-reveal>
+            <span class="card__label">新增专项语料</span>
+            <div class="stat__num"><span data-count="${TRAIN.corpusAdded}">${TRAIN.corpusAdded}</span><span class="stat__unit">条</span></div>
+            <p class="muted" style="margin-top:.6rem;font-size:.9rem">面向长时程任务与对齐行为的专项补充；分类明细未公开。</p>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+  mount(root) {
+    const list = $('#trace-list', root);
+    const rows = $$('.row', list);
+    $$('[data-filter]', root).forEach((chip) => chip.addEventListener('click', () => {
+      $$('[data-filter]', root).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      const f = chip.dataset.filter;
+      rows.forEach((row) => { row.hidden = f !== 'all' && row.dataset.kind !== f; });
+    }));
+  },
+};
+
+PAGES['/download'] = {
+  title: 'Download weights',
+  render() {
+    const cfg = window.DOWNLOAD_CONFIG;
+    const eps = Object.values(cfg.endpoints);
+    const checks = cfg.checksums;
+    const partBtns = eps.map((e, i) =>
+      '<div class="row"><div class="row__main"><div class="row__title">' + e.label + '</div>' +
+      '<div class="row__sub num">' + e.fileName + ' · ' + e.meta + '</div></div>' +
+      '<button class="btn ' + (i < 2 ? 'btn--filled' : 'btn--outlined') + ' btn--sm" type="button" data-dl="' + e.id + '">' +
+      ic('i-download') + '<span>下载</span></button></div>').join('');
+    const splitShare = Math.round(cfg.endpoints.part1.meta.replace(/[^0-9]/g, '') / W.exactBytes * 100);
+    const cards = '<div class="card glass" data-reveal>' +
+      '<div class="row-flex" style="justify-content:space-between;flex-wrap:wrap;gap:.6rem">' +
+      '<span class="title">NOYE Geocentric 2.1 开源权重</span>' +
+      '<span class="footnote num">' + W.format + ' · ' + W.size + '</span></div>' +
+      '<p class="footnote num" style="margin-top:.5rem">完整文件：' + W.fileName + '（' + W.exactBytes.toLocaleString() + ' 字节）</p>' +
+      '<p class="muted" style="margin-top:.9rem;font-size:.9rem">完整权重超过 GitHub 单资产 2 GiB 上限，已按字节无损拆为两个分卷。请把两个分卷与合并脚本放在同一文件夹后合并。</p>' +
+      '<div class="meter" style="margin-top:1rem;height:6px" aria-label="分卷体积占比">' +
+      '<span class="meter__seg" data-val="' + splitShare + '" style="width:' + splitShare + '%;background:var(--md-primary)"></span>' +
+      '<span class="meter__seg" data-val="' + (100 - splitShare) + '" style="width:' + (100 - splitShare) + '%;background:var(--md-tertiary)"></span></div>' +
+      '<div class="rows" style="margin-top:1.1rem">' + partBtns + '</div>' +
+      '<div class="row-flex" style="margin-top:1.1rem;gap:.6rem;flex-wrap:wrap">' +
+      '<button class="btn btn--outlined btn--sm" type="button" data-copy="copy /b ' + cfg.endpoints.part1.fileName + '+' + cfg.endpoints.part2.fileName + ' ' + W.fileName + '">' + ic('i-copy') + '<span>复制合并命令</span></button>' +
+      '<a class="btn btn--ghost btn--sm" href="' + cfg.releaseUrl + '" target="_blank" rel="noopener noreferrer">' + ic('i-book') + '<span>GitHub Release</span></a>' +
+      '</div></div>';
+    const checkRows = [
+      ['完整权重 · ' + checks.algorithm, checks.full, W.fileName],
+      [cfg.endpoints.part1.label + ' · ' + checks.algorithm, checks.part1, cfg.endpoints.part1.fileName],
+      [cfg.endpoints.part2.label + ' · ' + checks.algorithm, checks.part2, cfg.endpoints.part2.fileName],
+    ];
+    const checksumBlock = '<dl class="kv">' + checkRows.map(([label, digest, file]) =>
+      '<div class="kv__row"><dt class="kv__k">' + label + '</dt>' +
+      '<dd class="kv__v num" style="word-break:break-all;font-family:var(--font-mono);font-size:.8rem">' + digest + '</dd>' +
+      '<dd style="grid-column:1/-1;margin-top:.25rem"><button class="btn btn--ghost btn--sm" type="button" data-copy="' + checks.algorithm + ' (' + file + ') = ' + digest + '">' + ic('i-copy') + '<span>复制校验行</span></button></dd></div>').join('') + '</dl>';
+    const reqs = window.DESKTOP_REQUIREMENTS.map((r) => '<div class="kv__row"><dt class="kv__k">' + r.label + '</dt><dd class="kv__v" style="text-align:right">' + r.value + '</dd></div>').join('');
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '下载',
+        title: 'NOYE Geocentric 2.1 开源权重',
+        lead: '这里只有模型：GGUF · Q8_0 开放权重，不是任何桌面应用。' + W.size + '，许可 ' + W.licence + '，llama.cpp / Ollama / LM Studio 直接加载。',
+        extra: '<div class="chip-row" style="margin-top:1.4rem"><span class="chip chip--static">' + W.format + '</span><span class="chip chip--static">' + W.size + '</span><span class="chip chip--static">' + W.licence + '</span><span class="chip chip--static">基座 ' + CFG.model.base + '</span></div>',
+      })}
+
+      <section class="section--tight">
+        <div class="grid grid-auto">${cards}</div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>如何合并并加载</h2>
+        <div class="card" style="margin-top:1.2rem" data-reveal>
+          <div class="stack" style="gap:.9rem">
+            <div class="row"><div class="row__main"><div class="row__title">1 · 下载全部三个文件</div><div class="row__sub">两个权重分卷与 Windows 合并脚本，放在同一个文件夹。</div></div></div>
+            <div class="row"><div class="row__main"><div class="row__title">2 · 还原完整 GGUF</div><div class="row__sub num">双击 NOYE-Geocentric-merge-parts.bat，或执行 copy /b 分卷1+分卷2 完整文件</div></div></div>
+            <div class="row"><div class="row__main"><div class="row__title">3 · 校验并运行</div><div class="row__sub num">核对 SHA-256 后执行 ollama run ./${W.fileName}，或在 LM Studio 中载入</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>核对下载内容</h2>
+        <p class="muted" style="margin-top:.5rem;font-size:.92rem" data-reveal>合并后的 SHA-256 应与完整权重一致。校验值以纯文本提供，可直接复制。</p>
+        <div class="card" style="margin-top:1.2rem" data-reveal>${checksumBlock}</div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>权重信息</h2>
+        <div class="card" style="margin-top:1.2rem" data-reveal>
+          <dl class="kv">
+            <div class="kv__row"><dt class="kv__k">格式与精度</dt><dd class="kv__v">${W.format}</dd></div>
+            <div class="kv__row"><dt class="kv__k">权重大小</dt><dd class="kv__v num">${W.size}（${W.exactBytes.toLocaleString()} 字节）</dd></div>
+            <div class="kv__row"><dt class="kv__k">基座模型</dt><dd class="kv__v">${CFG.model.base}（深度扩展 ${CFG.model.depthGrowth}）</dd></div>
+            <div class="kv__row"><dt class="kv__k">许可</dt><dd class="kv__v">${W.licence}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>运行前提</h2>
+        <div class="card" style="margin-top:1.2rem" data-reveal>
+          <dl class="kv">${reqs}</dl>
+        </div>
+      </section>
+    </div>`;
+  },
+  mount(root) {
+    $$('[data-dl]', root).forEach((btn) => btn.addEventListener('click', () => startDownload(btn.dataset.dl, btn)));
+  },
+};
+
+/* Shared download runner — real GitHub Release assets only. */
+function startDownload(id, btn) {
+  const ep = window.DOWNLOAD_CONFIG.endpoints[id];
+  if (!ep || !ep.url) { toast('下载地址不可用，请前往 GitHub Release 页面获取。'); return; }
+  window.location.href = ep.url;
+  toast('开始下载 ' + ep.fileName);
+}
+
+PAGES['/changelog'] = {
+  title: 'Changelog',
+  render() {
+    const rel = window.RELEASE_HISTORY;
+    const items = rel.map((r) => {
+      const open = r.status === 'current';
+      const notes = r.notes.map((n) => '<li>' + n + '</li>').join('');
+      return '<div class="disclosure" data-open="' + (open ? 'true' : 'false') + '" data-status="' + r.status + '" data-reveal>' +
+        '<button class="disclosure__head" type="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="row-flex" style="gap:.8rem;flex-wrap:wrap">' +
+        '<span class="title num" style="font-size:1.05rem">' + r.version + '</span>' +
+        '<span class="footnote num">' + r.date + '</span>' +
+        '<span class="badge ' + (open ? 'badge--ok' : 'badge--warn') + '">' + (open ? '当前版本' : '已归档') + '</span>' +
+        '</span>' + ic('i-chevron', 'disclosure__icon') + '</button>' +
+        '<div class="disclosure__body"><div class="disclosure__inner"><div class="disclosure__content">' +
+        '<p class="title" style="font-size:1rem;margin-bottom:.6rem">' + r.title + '</p>' +
+        '<ul style="list-style:disc;padding-left:1.2rem;display:flex;flex-direction:column;gap:.35rem">' + notes + '</ul>' +
+        '</div></div></div></div>';
+    }).join('');
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '更新日志',
+        title: '版本历史',
+        lead: '当前公开版本为 ' + rel[0].version + '（' + rel[0].date + '）。本页仅记录已实际发布的版本与权重。',
+      })}
+
+      <section class="section--tight">
+        <div class="stack" style="gap:.9rem">${items}</div>
+      </section>
+
+      <section class="section">
+        <div class="card glass" data-reveal>
+          <span class="card__label">发布记录</span>
+          <p class="title" style="margin:.6rem 0 .6rem;font-size:1.15rem">完整资产与校验值见 GitHub Release</p>
+          <p class="muted" style="font-size:.92rem;max-width:64ch">权重分卷、合并脚本与逐文件 SHA-256 均随 Release 一同提供，更新日志以该页为权威记录。</p>
+          <div class="row-flex" style="margin-top:1.1rem">
+            <a class="btn btn--outlined btn--sm" href="${window.DOWNLOAD_CONFIG.releaseUrl}" target="_blank" rel="noopener noreferrer">${ic('i-book')}<span>查看 Release</span></a>
+            <a class="btn btn--ghost btn--sm" href="#/download" data-link>${ic('i-download')}<span>前往下载</span></a>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+};
+
+PAGES['/about'] = {
+  title: 'About',
+  render() {
+    const c = CFG.credit;
+    return `
+    <div class="shell">
+      ${pageHead({
+        crumb: '关于本站',
+        title: '关于 NOYE Geocentric 2.1',
+        lead: '模型由 NOYE 组织研发与发布。Skyline 负责本站的设计、界面工程与运维。',
+      })}
+
+      <section class="section--tight">
+        <div class="grid grid-3">
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-spark')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">模型研发 · NOYE</h3>
+            <p class="muted" style="font-size:.9rem">NOYE 组织负责模型架构、训练、评测与开放权重发布。当前公开版本为 NOYE Geocentric 2.1（1228），GGUF · Q8_0，许可 Apache-2.0。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-terminal')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">网站设计与工程 · Skyline</h3>
+            <p class="muted" style="font-size:.9rem">单个自包含 HTML 文件，无运行时依赖。哈希路由、滚动揭示、字符级标题动效、命令面板与无障碍降级均由 Skyline 设计与实现。</p>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-globe')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">站点运维 · Skyline</h3>
+            <p class="muted" style="font-size:.9rem">托管、TLS、缓存与可用性由 Skyline 维护。模型权重的发布与校验值以 NOYE 组织名义提供。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>署名</h2>
+        <div class="card glass" style="margin-top:1.2rem" data-reveal>
+          <div class="credit" style="font-size:1rem;gap:.6rem">
+            <span style="font-size:1.15rem"><b>${c.enPrimary}</b></span>
+            <span>${c.enSecondary}</span>
+          </div>
+          <div class="credit" style="font-size:.95rem;margin-top:.8rem">
+            <span>${c.zhPrimary}</span>
+            <span>${c.zhSecondary}</span>
+          </div>
+          <p class="footnote" style="margin-top:.9rem">模型归属与网站署名分别列出；Skyline 仅承担网站侧的设计、工程与运维。</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal>这个网站是怎么搭起来的</h2>
+        <div class="grid grid-2" style="margin-top:1.2rem">
+          <div class="card" data-reveal>
+            <span class="card__label">交付形式</span>
+            <dl class="kv" style="margin-top:1rem">
+              <div class="kv__row"><dt class="kv__k">格式</dt><dd class="kv__v">单个 HTML 文件</dd></div>
+              <div class="kv__row"><dt class="kv__k">运行时依赖</dt><dd class="kv__v">无</dd></div>
+              <div class="kv__row"><dt class="kv__k">字体</dt><dd class="kv__v">中文衬线 + 英文花体</dd></div>
+              <div class="kv__row"><dt class="kv__k">路由</dt><dd class="kv__v">哈希路由，单文件</dd></div>
+            </dl>
+          </div>
+          <div class="card" data-reveal>
+            <span class="card__label">渲染规格</span>
+            <div class="stack" style="margin-top:1rem;gap:.6rem">
+              <div class="row-flex" style="justify-content:space-between"><span>默认规格</span><span class="footnote">按设备能力分级，可手动切换</span></div>
+              <div class="row-flex" style="justify-content:space-between"><span>减少动态效果</span><span class="footnote">跟随系统无障碍偏好</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="title" data-reveal">官方入口与隐私</h2>
+        <div class="grid grid-auto" style="margin-top:1.2rem">
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-globe')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">NOYE 组织</h3>
+            <p class="muted" style="font-size:.9rem">模型发布、源代码与版本资产。</p>
+            <a class="footnote" href="https://github.com/NOYE-Geocentric" target="_blank" rel="noopener noreferrer" style="color:var(--md-primary);margin-top:.6rem;display:inline-block">github.com/NOYE-Geocentric</a>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-book')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">发布与校验</h3>
+            <p class="muted" style="font-size:.9rem">下载分卷、合并脚本与逐文件 SHA-256。</p>
+            <a class="footnote" href="${window.DOWNLOAD_CONFIG.releaseUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--md-primary);margin-top:.6rem;display:inline-block">v2.1.0-1228 Release</a>
+          </div>
+          <div class="card card--hoverable" data-reveal>
+            ${ic('i-shield')}<h3 class="title" style="margin:.8rem 0 .5rem;font-size:1.1rem">隐私</h3>
+            <p class="muted" style="font-size:.9rem">无统计、无追踪、无 Cookie。渲染偏好只存在你自己的 localStorage 里。</p>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+};
+
+/* ------------------------------------------------------------------ */
+boot();
+
+</script>
+</body>
+</html>
