@@ -170,19 +170,22 @@ body{
 .shell{width:min(100% - var(--gutter)*2,var(--shell-max));margin-inline:auto}
 .view{min-height:calc(100vh - var(--nav-h));padding-top:var(--nav-h);padding-bottom:clamp(4rem,9vw,8rem)}
 
-/* ---------- app bar: floating segmented dock ---------- */
+/* ---------- app bar: floating glass capsules ---------- */
 .appbar{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav-h);
   display:flex;align-items:center;gap:1rem;
   padding-inline:var(--gutter);
-  background:linear-gradient(to bottom,rgba(255,255,255,.95),rgba(255,255,255,.84));
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border-bottom:1px solid var(--glass-stroke-soft);
   pointer-events:none}
 .appbar>*{pointer-events:auto}
 .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
   background:linear-gradient(90deg,transparent,rgba(26,115,232,.34),transparent);opacity:.85}
-.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-weight:500;letter-spacing:-.02em;font-size:1.06rem;flex:none}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-weight:500;letter-spacing:-.02em;font-size:1.06rem;flex:none;
+  padding:.4rem .86rem .4rem .56rem;border-radius:var(--shape-full);
+  background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(246,249,255,.6));
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 1px 2px rgba(60,64,67,.08),0 10px 28px -14px rgba(26,115,232,.28),inset 0 1px 0 rgba(255,255,255,.94);
+  transition:background var(--dur-2) var(--ease-standard),box-shadow var(--dur-2) var(--ease-standard)}
+.appbar.is-scrolled .brand{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(246,249,255,.8))}
 .brand__mark{width:30px;height:30px;flex:none}
 .brand__word{font-weight:700;letter-spacing:.06em}
 .brand__sub{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;color:var(--md-primary);
@@ -190,13 +193,13 @@ body{
   padding:.14rem .42rem;border-radius:var(--shape-full);white-space:nowrap}
 .nav{position:relative;display:flex;align-items:center;gap:2px;margin-inline:auto;
   padding:5px;border-radius:var(--shape-full);overflow:hidden;
-  background:rgba(255,255,255,.78);
-  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
-  border:1px solid rgba(255,255,255,.92);
-  box-shadow:0 1px 2px rgba(60,64,67,.10),0 10px 30px -12px rgba(26,115,232,.28),inset 0 1px 0 rgba(255,255,255,.9);
-  transition:box-shadow var(--dur-2) var(--ease-standard),background-color var(--dur-2) var(--ease-standard)}
-.appbar.is-scrolled .nav{background:rgba(255,255,255,.9);
-  box-shadow:0 1px 3px rgba(60,64,67,.14),0 14px 36px -12px rgba(26,115,232,.34),inset 0 1px 0 rgba(255,255,255,.96)}
+  background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(246,249,255,.6) 55%,rgba(255,255,255,.74));
+  -webkit-backdrop-filter:blur(30px) saturate(195%);backdrop-filter:blur(30px) saturate(195%);
+  border:1px solid rgba(255,255,255,.94);
+  box-shadow:0 1px 2px rgba(60,64,67,.08),0 12px 34px -14px rgba(26,115,232,.3),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(26,115,232,.07);
+  transition:box-shadow var(--dur-2) var(--ease-standard),background var(--dur-2) var(--ease-standard)}
+.appbar.is-scrolled .nav{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(246,249,255,.8));
+  box-shadow:0 1px 3px rgba(60,64,67,.13),0 16px 40px -14px rgba(26,115,232,.36),inset 0 1px 0 rgba(255,255,255,.98)}
 .nav::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(26,115,232,.42),transparent);opacity:.8}
 .nav__glider{position:absolute;top:5px;left:0;height:calc(100% - 10px);width:0;
@@ -213,7 +216,12 @@ body{
 .nav a[aria-current="page"]{color:var(--md-on-primary-container)}
 .nav a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;border-radius:50%;
   background:var(--md-primary);transform:translateX(-50%);animation:pulse 2.6s var(--ease-standard) infinite}
-.appbar__actions{display:flex;align-items:center;gap:.4rem;flex:none}
+.appbar__actions{display:flex;align-items:center;gap:.2rem;flex:none;
+  padding:4px;border-radius:var(--shape-full);
+  background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(246,249,255,.6));
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 1px 2px rgba(60,64,67,.08),0 10px 28px -14px rgba(26,115,232,.28),inset 0 1px 0 rgba(255,255,255,.94)}
 .iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:var(--shape-full);
   background:transparent;border:1px solid transparent;color:var(--md-on-surface-variant);cursor:pointer;
   transition:background-color var(--dur-1) var(--ease-standard),color var(--dur-1) var(--ease-standard),border-color var(--dur-1) var(--ease-standard)}
@@ -569,8 +577,9 @@ html[data-quality="swift"] .focus-glass{animation:none}
   .menu-btn{display:grid}
   .nav{position:fixed;top:calc(var(--nav-h) - 4px);left:var(--gutter);right:var(--gutter);
     flex-direction:column;align-items:stretch;gap:.15rem;margin:0;padding:.6rem;
-    border-radius:var(--shape-lg);background:rgba(255,255,255,.94);
-    -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+    border-radius:var(--shape-lg);
+    background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(246,249,255,.86));
+    -webkit-backdrop-filter:blur(30px) saturate(195%);backdrop-filter:blur(30px) saturate(195%);
     border:1px solid rgba(255,255,255,.95);
     box-shadow:0 2px 6px rgba(60,64,67,.08),0 26px 56px -22px rgba(26,115,232,.34);
     transform:translateY(-10px) scale(.98);opacity:0;pointer-events:none;
@@ -647,9 +656,8 @@ body{isolation:isolate}
   background:radial-gradient(circle,rgba(26,115,232,.13),rgba(124,58,237,.07) 42%,transparent 68%);
   filter:blur(8px);transition:opacity var(--dur-2) var(--ease-standard)}
 
-/* ---------- app bar, floating segmented dock on tonal glass ---------- */
-.appbar{background:linear-gradient(to bottom,rgba(255,255,255,.86),rgba(255,255,255,.62));
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+/* ---------- app bar, floating glass capsules on tonal backdrop ---------- */
+.appbar{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .nav a{font-weight:500}
 .nav a[aria-current="page"]{box-shadow:none}
 
